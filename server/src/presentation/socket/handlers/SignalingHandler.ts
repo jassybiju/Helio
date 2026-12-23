@@ -1,14 +1,17 @@
-import { logger } from "#shared/utils/logger.utils.js";
+import type { ILogger } from "#application/ports/services/ILogger.js";
 import type { Server } from "socket.io";
 import type { Socket } from "socket.io";
 
 // responsible for signaling for WEBRTC
 export class SignalingHandler {
-  constructor(private readonly _io: Server) {}
+  constructor(
+    private readonly _io: Server,
+    private readonly logger: ILogger
+  ) {}
   register(socket: Socket) {
     socket.on("webrtc:join-room", async ({ appointmentId }) => {
       const userId = socket.data.user.id;
-      logger.debug("JOINED SIGNALING");
+      this.logger.debug("JOINED SIGNALING");
       const canJoin = await this._canJoinAppointment(appointmentId, userId);
       if (!canJoin) {
         return;

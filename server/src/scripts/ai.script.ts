@@ -1,8 +1,10 @@
-import { LangchainQdrantVectorStoreService } from "#infrastructure/ai/vectorStore/LangchainQdrantVectorStoreService.js";
 import { TextLoader } from "@langchain/classic/document_loaders/fs/text";
 import { RecursiveCharacterTextSplitter } from "@langchain/textsplitters";
 import path from "path";
-const vectorStore = await LangchainQdrantVectorStoreService.create();
+import { container } from "../di/container.js";
+import { VECTOR_STORE } from "../di/identifiers.js";
+
+const vectorStore = await container.getAsync(VECTOR_STORE);
 
 const filePath = path.join(process.cwd(), "src", "data", "knowledgebase.txt");
 // Loading TextLoader

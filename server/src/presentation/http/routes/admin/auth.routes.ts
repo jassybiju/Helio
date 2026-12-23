@@ -1,5 +1,8 @@
 import { Router } from "express";
-import { adminAuthController } from "../../di/admin/auth.di.js";
+import { container } from "../../../../di/container.js";
+import { AdminAuthController } from "../../controllers/admin/auth.controller.js";
+
+const adminAuthController = container.get(AdminAuthController);
 
 export const adminAuthRouter = Router();
 

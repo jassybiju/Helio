@@ -2,9 +2,12 @@ import { Router } from "express";
 import { authMiddleware } from "../../middlewares/auth.middleware.js";
 import { authorizeMiddleware } from "../../middlewares/authorize.middleware.js";
 import { USER_ROLES } from "#domain/common/enums/user-roles.enum.js";
-import { doctorChatController } from "../../di/doctor/chat.di.js";
+import { container } from "../../../../di/container.js";
+import { DoctorChatController } from "../../controllers/doctor/chat.controller.js";
 import { validate } from "../../middlewares/validation.middleware.js";
 import { sendChatSchema } from "../../schemas/chat.schema.js";
+
+const doctorChatController = container.get(DoctorChatController);
 
 export const doctorChatRouter = Router();
 

@@ -1,10 +1,14 @@
 import { Router } from "express";
-import { patientProfileController } from "../../di/patient/profile.di.js";
+import { container } from "../../../../di/container.js";
+import { PatientProfileController } from "../../controllers/patient/profile.controller.js";
 import { authMiddleware } from "../../middlewares/auth.middleware.js";
 import { authorizeMiddleware } from "../../middlewares/authorize.middleware.js";
 import { USER_ROLES } from "#domain/common/enums/user-roles.enum.js";
-import { checkBlockMiddleware } from "../../di/middleware.di.js";
+import { CheckBlockMiddleware } from "../../middlewares/checkBlocked.middleware.js";
 import { imageUpload } from "#config/multer.config.js";
+
+const patientProfileController = container.get(PatientProfileController);
+const checkBlockMiddleware = container.get(CheckBlockMiddleware);
 
 export const patientProfileRouter = Router();
 

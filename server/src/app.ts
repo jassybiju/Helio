@@ -17,11 +17,12 @@ import { doctorRouter } from "./presentation/http/routes/doctor/index.routes.js"
 import path from "path";
 import { fileURLToPath } from "url";
 import { patientRouter } from "./presentation/http/routes/patient/index.routes.js";
-import { specialityController } from "./presentation/http/di/specialty.di.js";
+import { container } from "./di/container.js";
+import { SpecialtyController } from "./presentation/http/controllers/speciality.controller.js";
 import { HTTPStatus } from "#shared/types/HTTPStatus.js";
 import { adminSpecialtyRouter } from "./presentation/http/routes/admin/specialty.routes.js";
 import { walletRouter } from "./presentation/http/routes/wallet.routes.js";
-import { expireAppointmentsUseCase } from "./presentation/http/di/jobs/appointmentExpiry.di.js";
+import { ExpiryAppointmentsUseCase } from "#application/use-cases/patient/appointments/expiryAppointments/ExpiryAppointmentsUseCase.js";
 import { appointmentExpiryJob } from "#infrastructure/jobs/appointmentExpiry.job.js";
 import { pdfRouter } from "./presentation/http/routes/pdf.routes.js";
 import { notificationRouter } from "./presentation/http/routes/notification.routes.js";
@@ -29,6 +30,10 @@ import { adminDashboardRoutes } from "./presentation/http/routes/admin/dashboard
 import client from "prom-client";
 import responseTime from "response-time";
 import { adminAppointmentRouter } from "./presentation/http/routes/admin/appointment.router.js";
+
+const specialityController = container.get(SpecialtyController);
+const expireAppointmentsUseCase = container.get(ExpiryAppointmentsUseCase);
+const logger = container.get(PinoLoggerService);
 
 export const app = express();
 const __filename = fileURLToPath(import.meta.url);
@@ -120,15 +125,13 @@ app.get("/health", (req, res) => {
   res.json({ health_status: "API is healthy" });
 });
 
-appointmentExpiryJob(expireAppointmentsUseCase);
+appointmentExpiryJob(expireAppointmentsUseCase, logger);
 
 app.use((req: Request, res: Response, _next: NextFunction) => {
   return res.status(HTTPStatus.NOT_FOUND).json(errorResponse("No Endpoint"));
 });
 
 app.use((err: AppError, req: Request, res: Response, _next: NextFunction) => {
-  const logger = PinoLoggerService.getInstance();
-
   if (err instanceof Error) {
     logger.error(err.message, err);
   } else {

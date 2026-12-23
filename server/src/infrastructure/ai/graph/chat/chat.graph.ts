@@ -9,9 +9,10 @@ import {
   type DoctorOption,
 } from "./chat.state.js";
 
-import { bookingAgent, routeAfterAgent } from "./chat.agent.js";
+import { createBookingAgent, routeAfterAgent } from "./chat.agent.js";
 
-import { bookingAgentTools } from "./chat.tools.js";
+import type { createBookingTools } from "./chat.tools.js";
+import type { ChatGoogleGenerativeAI } from "@langchain/google-genai";
 
 import { AIMessage } from "@langchain/core/messages";
 
@@ -65,25 +66,26 @@ export async function doctorSearchResponse(
   };
 }
 
-const graph = new StateGraph(BookingState)
+export function createBookingGraph(
+  model: ChatGoogleGenerativeAI,
+  bookingAgentTools: ReturnType<typeof createBookingTools>
+) {
+  const graph = new StateGraph(BookingState)
 
-  .addNode("bookingAgent", bookingAgent)
+    .addNode("bookingAgent", createBookingAgent(model, bookingAgentTools))
 
-  .addNode("toolNode", new ToolNode(bookingAgentTools))
+    .addNode("toolNode", new ToolNode(bookingAgentTools))
 
-  .addConditionalEdges(START, () => "bookingAgent", {
-    bookingAgent: "bookingAgent",
-  })
+    .addConditionalEdges(START, () => "bookingAgent", {
+      bookingAgent: "bookingAgent",
+    })
 
-  .addConditionalEdges("bookingAgent", routeAfterAgent, {
-    toolNode: "toolNode",
-    endTurn: END,
-  })
+    .addConditionalEdges("bookingAgent", routeAfterAgent, {
+      toolNode: "toolNode",
+      endTurn: END,
+    })
 
-  .addEdge("toolNode", "bookingAgent");
+    .addEdge("toolNode", "bookingAgent");
 
-export const checkpointer = new MemorySaver();
-
-export const bookingApp = graph.compile({
-  checkpointer,
-});
+  return graph.compile({ checkpointer: new MemorySaver() });
+}

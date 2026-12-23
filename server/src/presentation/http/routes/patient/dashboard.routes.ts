@@ -1,8 +1,11 @@
 import { Router } from "express";
-import { patientDashboardController } from "../../di/patient/dashboard.di.js";
+import { container } from "../../../../di/container.js";
+import { PatientDashboardController } from "../../controllers/patient/dashboard.controller.js";
 import { authMiddleware } from "../../middlewares/auth.middleware.js";
 import { authorizeMiddleware } from "../../middlewares/authorize.middleware.js";
 import { USER_ROLES } from "#domain/common/enums/user-roles.enum.js";
+
+const patientDashboardController = container.get(PatientDashboardController);
 
 export const patientDashboardRoutes = Router();
 

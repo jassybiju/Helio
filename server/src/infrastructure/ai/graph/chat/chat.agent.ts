@@ -1,11 +1,10 @@
 import { AIMessage, SystemMessage } from "@langchain/core/messages";
 
-import { llm } from "./chat.llm.js";
-import { bookingAgentTools } from "./chat.tools.js";
+import type { ChatGoogleGenerativeAI } from "@langchain/google-genai";
+import type { createBookingTools } from "./chat.tools.js";
 
 import type { BookingStateType, BookingStateUpdate } from "./chat.state.js";
 
-const llmWithTools = llm.bindTools(bookingAgentTools);
 const SYSTEM_PROMPT = new SystemMessage(`
 You are a doctor appointment booking assistant.
 
@@ -109,16 +108,19 @@ Payment and booking rules:
 30. Never claim that an appointment was booked unless
     book_appointment returns success: true.
 `);
-export async function bookingAgent(
-  state: BookingStateType
-): Promise<BookingStateUpdate> {
-  const response = await llmWithTools.invoke([
-    SYSTEM_PROMPT,
-    ...state?.messages,
-  ]);
+export function createBookingAgent(
+  model: ChatGoogleGenerativeAI,
+  tools: ReturnType<typeof createBookingTools>
+) {
+  const modelWithTools = model.bindTools(tools);
 
-  return {
-    messages: [response],
+  return async (state: BookingStateType): Promise<BookingStateUpdate> => {
+    const response = await modelWithTools.invoke([
+      SYSTEM_PROMPT,
+      ...state.messages,
+    ]);
+
+    return { messages: [response] };
   };
 }
 

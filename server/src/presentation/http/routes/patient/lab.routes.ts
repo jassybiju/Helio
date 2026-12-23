@@ -1,9 +1,13 @@
 import { Router } from "express";
-import { labController } from "../../di/patient/lab.di.js";
+import { container } from "../../../../di/container.js";
+import { DOCUMENT_UPLOAD } from "../../../../di/identifiers.js";
+import { PatientLabReportController } from "../../controllers/patient/lab.controller.js";
 import { authMiddleware } from "../../middlewares/auth.middleware.js";
 import { authorizeMiddleware } from "../../middlewares/authorize.middleware.js";
 import { USER_ROLES } from "#domain/common/enums/user-roles.enum.js";
-import { documentUpload } from "#config/multer.config.js";
+
+const documentUpload = container.get(DOCUMENT_UPLOAD);
+const labController = container.get(PatientLabReportController);
 
 export const patientLabRoutes = Router();
 

@@ -2,13 +2,18 @@ import { Router } from "express";
 import { authMiddleware } from "../../middlewares/auth.middleware.js";
 import { authorizeMiddleware } from "../../middlewares/authorize.middleware.js";
 import { USER_ROLES } from "#domain/common/enums/user-roles.enum.js";
-import { patientAppointmentController } from "../../di/patient/appointment/appointment.di.js";
+import { container } from "../../../../di/container.js";
+import { PatientAppointmentController } from "../../controllers/patient/appointment/appointment.controller.js";
 import { validate } from "../../middlewares/validation.middleware.js";
 import {
   checkoutSchema,
   rescheduleAppointmentSchema,
   verifyPaymentSchema,
 } from "../../schemas/patient/appointment.schema.js";
+
+const patientAppointmentController = container.get(
+  PatientAppointmentController
+);
 
 export const patientAppointmentRouter = Router();
 

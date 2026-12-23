@@ -1,3 +1,4 @@
+import type { RedisClientType } from "redis";
 import type { ILogger } from "#application/ports/services/ILogger.js";
 import type { IResetTokenService } from "#application/ports/services/IResetTokenService.js";
 import type { USER_ROLES } from "#domain/common/enums/user-roles.enum.js";
@@ -10,8 +11,11 @@ export class RedisResetTokenService
   extends RedisBaseRepository
   implements IResetTokenService
 {
-  constructor(private readonly _logger: ILogger) {
-    super();
+  constructor(
+    private readonly _logger: ILogger,
+    redisClient: RedisClientType
+  ) {
+    super(redisClient);
   }
 
   private _key(token: string) {
