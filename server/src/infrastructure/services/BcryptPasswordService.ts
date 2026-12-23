@@ -14,6 +14,10 @@ export class BcryptPasswordService implements IPasswordService {
   }
 
   async compare(password: string, hash: string): Promise<boolean> {
+    if (typeof password !== "string" || typeof hash !== "string" || !hash) {
+      return false;
+    }
+
     try {
       return await bcrypt.compare(password, hash);
     } catch {

@@ -70,7 +70,7 @@ export const coreBindings = new ContainerModule(({ bind }) => {
   bindClass(bind, MongoUnitOfWork);
   bindClass(bind, OTPService);
   bindClass(bind, RedisResetTokenService, PinoLoggerService, REDIS_CLIENT);
-  bindClass(bind, EmailService);
+  bindClass(bind, EmailService, PinoLoggerService);
   bindClass(bind, GoogleAuthService);
   bindClass(bind, BullMQMessageQueue, PinoLoggerService, GET_EMAIL_QUEUE);
   bindClass(bind, RedisOTPRepository, PinoLoggerService, REDIS_CLIENT);
