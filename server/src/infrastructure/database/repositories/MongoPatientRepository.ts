@@ -57,7 +57,7 @@ export class PatientRepository
    */
   async create(patient: Patient): Promise<void> {
     try {
-      this._loggerService.info("Saving Patient : " + patient.email, patient);
+      this._loggerService.info("Saving Patient", { patientId: patient.id });
       await super.create(patient, PatientMapper.toPersistance);
       this._loggerService.info("Patient Saved Successfully id : " + patient.id);
     } catch (error) {
@@ -68,7 +68,7 @@ export class PatientRepository
 
   async update(patient: Patient): Promise<void> {
     try {
-      this._loggerService.info("Saving Patient : " + patient.email, patient);
+      this._loggerService.info("Saving Patient", { patientId: patient.id });
       await super.update(patient, patient.id, PatientMapper.toPersistance);
       this._loggerService.info("Patient Saved Successfully id : " + patient.id);
     } catch (error) {

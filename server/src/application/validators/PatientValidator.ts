@@ -26,10 +26,12 @@ export class PatientValidator {
    * @param password Password to validate with the hash
    */
   async validatePatientPassword(patient: Patient, password: string) {
+    const passwordHash = patient.passwordHashed;
     if (
-      !(await this._passwordService.compare(password, patient.passwordHashed!))
+      !passwordHash ||
+      !(await this._passwordService.compare(password, passwordHash))
     ) {
-      throw new AppError("Invalid Email or Passwordss", HTTPStatus.BAD_REQUEST);
+      throw new AppError("Invalid Email or Password", HTTPStatus.BAD_REQUEST);
     }
   }
 

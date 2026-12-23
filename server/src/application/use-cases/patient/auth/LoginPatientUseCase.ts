@@ -26,7 +26,7 @@ export class LoginPatientUseCase implements ILoginUseCase {
 
   async execute(input: ILoginRequestDTO): Promise<ILoginResponseDTO> {
     const { email, password } = input;
-    this._logger.info("Patient Login Attempt", { email, password });
+    this._logger.info("Patient Login Attempt");
 
     // fetch patient from db
     const patient = await this._patientRepo.findByEmail(new Email(email));
