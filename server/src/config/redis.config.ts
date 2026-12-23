@@ -2,7 +2,6 @@ import { createClient, type RedisClientType } from "redis";
 
 export function getRedisUrl(): string {
   const url = process.env.REDIS_URL?.trim();
-  console.log(url)
   if (process.env.RENDER === "true") {
     const redisUrl = url ? URL.parse(url) : null;
     if (

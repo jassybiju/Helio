@@ -5,6 +5,8 @@ import { container } from "../di/container.js";
 import { VECTOR_STORE } from "../di/identifiers.js";
 
 const vectorStore = await container.getAsync(VECTOR_STORE);
+if (!vectorStore)
+  throw new Error("Set QDRANT_ENABLED=true to ingest documents");
 
 const filePath = path.join(process.cwd(), "src", "data", "knowledgebase.txt");
 // Loading TextLoader

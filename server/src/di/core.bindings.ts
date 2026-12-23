@@ -39,7 +39,13 @@ import { SpecialtyRepository } from "#infrastructure/database/repositories/Speci
 import { WalletPaymentService } from "#infrastructure/services/WalletPaymentService.js";
 import { WalletRepository } from "#infrastructure/database/repositories/WalletRepository.js";
 import { WalletTransactionRepository } from "#infrastructure/database/repositories/WalletTransactionRepository.js";
-import { EMAIL_QUEUE, RAZORPAY, REDIS_CLIENT } from "./identifiers.js";
+import {
+  EMAIL_QUEUE,
+  GET_EMAIL_QUEUE,
+  RAZORPAY,
+  RAZORPAY_CLIENT,
+  REDIS_CLIENT,
+} from "./identifiers.js";
 import { createEmailQueue } from "#config/bullmq.config.js";
 import { createRedisClient } from "#config/redis.config.js";
 import { createRazorpay } from "#config/razorpay.config.js";
@@ -64,7 +70,7 @@ export const coreBindings = new ContainerModule(({ bind }) => {
   bindClass(bind, RedisResetTokenService, PinoLoggerService, REDIS_CLIENT);
   bindClass(bind, EmailService);
   bindClass(bind, GoogleAuthService);
-  bindClass(bind, BullMQMessageQueue, PinoLoggerService, EMAIL_QUEUE);
+  bindClass(bind, BullMQMessageQueue, PinoLoggerService, GET_EMAIL_QUEUE);
   bindClass(bind, RedisOTPRepository, PinoLoggerService, REDIS_CLIENT);
   bindClass(
     bind,
@@ -107,9 +113,11 @@ export const coreBindings = new ContainerModule(({ bind }) => {
   bindClass(bind, PinoLoggerService);
   bind(REDIS_CLIENT).toDynamicValue(createRedisClient);
   bind(EMAIL_QUEUE).toDynamicValue(createEmailQueue);
-  bind(RAZORPAY).toDynamicValue(createRazorpay);
+  bind(GET_EMAIL_QUEUE).toFactory((context) => () => context.get(EMAIL_QUEUE));
+  bind(RAZORPAY_CLIENT).toDynamicValue(createRazorpay);
+  bind(RAZORPAY).toFactory((context) => () => context.get(RAZORPAY_CLIENT));
   bind(GotenbergPdfGenerator).toDynamicValue(
-    () => new GotenbergPdfGenerator("http://gotenberg:3000")
+    () => new GotenbergPdfGenerator(process.env.GOTENBERG_URL)
   );
   bindClass(
     bind,

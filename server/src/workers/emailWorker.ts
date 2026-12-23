@@ -1,8 +1,11 @@
+import { requireEmail } from "#config/features.config.js";
 import { EmailService } from "#infrastructure/services/EmailService.js";
 import { PinoLoggerService } from "#infrastructure/services/PinoLoggerService.js";
 import { container } from "../di/container.js";
 import { type Job, Worker } from "bullmq";
 import { getRedisUrl } from "#config/redis.config.js";
+
+requireEmail();
 
 const logger = container.get(PinoLoggerService);
 const emailService = container.get(EmailService);
