@@ -1,5 +1,6 @@
 "use client";
 
+import { RoleLink as Link } from "@/src/layout/RoleNavigation";
 import {
   AlertCircle,
   ArrowLeft,
@@ -10,7 +11,7 @@ import {
   Shield,
   Unlock,
 } from "lucide-react";
-import Link from "next/link";
+
 import React from "react";
 import { useAdminDoctorView } from "../hooks/useAdminDoctorView";
 import { useParams } from "next/navigation";

@@ -1,9 +1,10 @@
+import { useRoleRouter as useRouter } from "@/src/layout/RoleNavigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { LoginFormData, loginSchema } from "../schema/auth.schema";
 import axios from "axios";
 import { useQueryClient } from "@tanstack/react-query";
-import { useRouter } from "next/navigation";
+
 import { LoginFn } from "../types/auth.types";
 
 export const useLogin = ({ login }: { login: LoginFn }) => {

@@ -1,9 +1,10 @@
 "use client";
 
+import { RoleLink as Link } from "@/src/layout/RoleNavigation";
 import React from "react";
 import { useAdminPatientView } from "../hooks/useAdminPatientView";
 import { useParams } from "next/navigation";
-import Link from "next/link";
+
 import { ArrowLeft, Lock, Shield, Unlock } from "lucide-react";
 import DoctorViewSkelton from "../../doctors/components/DoctorViewSkelton";
 import TableComponent from "@/src/components/TableComponent";

@@ -1,3 +1,4 @@
+import { RoleLink as Link } from "@/src/layout/RoleNavigation";
 import React, { useState } from "react";
 import { PatientQueryParams, usePatientsQuery } from "./usePatientsQuery";
 import { ColumnType } from "@/src/components/TableComponent";
@@ -6,7 +7,7 @@ import { Eye, Lock, Unlock } from "lucide-react";
 import { useToggleBlockPatient } from "./useToggleBlockPatient";
 import { useModal } from "@/src/hooks/useModal";
 import { ConfirmModal } from "@/src/components/ConfirmModal";
-import Link from "next/link";
+
 import { useDebounce } from "@/src/hooks/useDebounce";
 import Image from "next/image";
 

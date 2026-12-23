@@ -1,8 +1,8 @@
 "use client";
 
+import { useRolePathname as usePathname, RoleLink as Link } from "@/src/layout/RoleNavigation";
 import { LayoutGrid, LogOut, MessageCircle, Settings, X } from "lucide-react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+
 import React from "react";
 import Image from "next/image";
 import { useLogout } from "@/src/features/auth/hooks/useLogout";

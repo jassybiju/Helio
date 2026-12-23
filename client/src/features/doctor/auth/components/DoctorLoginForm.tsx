@@ -1,8 +1,9 @@
 "use client";
 
+import { useRoleRouter as useRouter } from "@/src/layout/RoleNavigation";
 import LoginForm from "@/src/features/auth/components/LoginForm";
 import React from "react";
-import { useRouter } from "next/navigation";
+
 import { GoogleLoginFn } from "@/src/features/auth/types/auth.types";
 import { invalidateQuery } from "@/src/libs/queryClient";
 import { authService } from "../../services/auth.service";
@@ -17,7 +18,6 @@ const DoctorLoginForm = () => {
     password: string;
   }) => {
     await authService.login({ email, password });
-    router.replace("/");
   };
 
   const handleGoogleLogin: GoogleLoginFn = async (credential: string) => {

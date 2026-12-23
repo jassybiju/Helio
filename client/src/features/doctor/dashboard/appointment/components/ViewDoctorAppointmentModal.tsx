@@ -1,3 +1,4 @@
+import { RoleLink as Link } from "@/src/layout/RoleNavigation";
 import { ModalProps } from "@/src/layout/ModalProvider";
 import { useGetDoctorAppointmentQuery } from "../hooks/useGetDoctorAppointmentQuery";
 import {
@@ -9,7 +10,6 @@ import {
   Printer,
   X,
 } from "lucide-react";
-import Link from "next/link";
 
 export default function ViewDoctorAppointmentModal({
   close,

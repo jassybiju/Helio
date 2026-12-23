@@ -1,7 +1,8 @@
+import { useRoleRouter as useRouter } from "@/src/layout/RoleNavigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { ResetPasswordData, resetPasswordSchema } from "../schema/auth.schema";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import axios from "axios";
 import { toast } from "react-toastify";
 
