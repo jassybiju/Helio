@@ -4,6 +4,11 @@ import pino from "pino";
 export class PinoLoggerService implements ILogger {
   private readonly _logger;
   constructor() {
+    if (process.env.RENDER === "true") {
+      this._logger = pino();
+      return;
+    }
+
     // const filePath = path.join(process.cwd(), "logs");
     const transport = pino.transport({
       target: "pino-loki",
