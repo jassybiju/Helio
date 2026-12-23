@@ -51,6 +51,7 @@ services:
 
 
   mongo:
+    mem_limit: 512m
     image: mongo:6
     container_name: mongo_db
     command: >
@@ -71,12 +72,14 @@ services:
       retries: 2
 
   redis:
+    mem_limit: 512m
     image: redis:7
     container_name: redis_cache
     expose:
       - "6379"
 
   backend:
+    mem_limit: 512m
     build:
       context: ./server
       dockerfile: Dockerfile
@@ -96,6 +99,7 @@ services:
       
 
   worker:
+    mem_limit: 512m
     container_name: worker
     build:
       context: ./server
@@ -103,10 +107,10 @@ services:
       target: development
     volumes:
       - ./server:/app
-      - backend_node_modules:/home/node/app/node_modules
-    env_file:
-      - ./server/.env
-    command: npx tsx src/workers/emailWorker.ts
+      - backend_node_modules:/app/node_modules
+    environment:
+      - DOPPLER_TOKEN=${DOPPLER_ENV}
+    command: doppler run -- npx tsx src/workers/emailWorker.ts
     depends_on:
       - redis
       - backend
@@ -120,6 +124,7 @@ services:
     volumes:
       - ./client:/app
       - frontend_node_modules:/app/node_modules
+      - frontend_next_cache:/app/.next
     expose:
       - '3000'
     command: sh -c "npm run eslint-fix && npm run dev"
@@ -127,12 +132,14 @@ services:
       - backend
 
   gotenberg:
+    mem_limit: 512m
     container_name: gotenberg
     image : gotenberg/gotenberg:8-chromium
     expose:
       - "3000"
 
   qdrant:
+    mem_limit: 512m
     container_name: qdrant
     image : qdrant/qdrant
     expose:
@@ -150,6 +157,8 @@ volumes:
 
   frontend_node_modules:
     name: frontend_node_modules
+
+  frontend_next_cache:
 
   prometheus_data:
     name: prometheus_data

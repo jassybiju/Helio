@@ -9,11 +9,17 @@ import type { LangchainQdrantVectorStoreService } from "#infrastructure/ai/vecto
 import type { createBookingGraph } from "#infrastructure/ai/graph/chat/chat.graph.js";
 import type { createBookingTools } from "#infrastructure/ai/graph/chat/chat.tools.js";
 
-export const RAZORPAY = Symbol("Razorpay") as ServiceIdentifier<Razorpay>;
+export const RAZORPAY = Symbol("Razorpay") as ServiceIdentifier<() => Razorpay>;
+export const RAZORPAY_CLIENT = Symbol(
+  "Razorpay client"
+) as ServiceIdentifier<Razorpay>;
 export const REDIS_CLIENT = Symbol(
   "Redis client"
 ) as ServiceIdentifier<RedisClientType>;
 export const EMAIL_QUEUE = Symbol("Email queue") as ServiceIdentifier<Queue>;
+export const GET_EMAIL_QUEUE = Symbol(
+  "Email queue accessor"
+) as ServiceIdentifier<() => Queue>;
 export const DOCUMENT_UPLOAD = Symbol(
   "Document upload"
 ) as ServiceIdentifier<Multer>;
@@ -31,4 +37,4 @@ export const BOOKING_GRAPH = Symbol("Booking graph") as ServiceIdentifier<
 >;
 export const VECTOR_STORE = Symbol(
   "Vector store"
-) as ServiceIdentifier<LangchainQdrantVectorStoreService>;
+) as ServiceIdentifier<LangchainQdrantVectorStoreService | null>;

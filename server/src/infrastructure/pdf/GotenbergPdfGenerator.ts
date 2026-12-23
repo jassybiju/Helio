@@ -1,10 +1,15 @@
+import { requireFeature } from "#config/features.config.js";
 import type { IPDFGeneratorService } from "#application/ports/services/IPDFGeneratorService.js";
 import { Readable } from "stream";
 import { ReadableStream } from "stream/web";
 export class GotenbergPdfGenerator implements IPDFGeneratorService {
-  constructor(private readonly _gotenbergUrl: string) {}
+  constructor(private readonly _gotenbergUrl: string | undefined) {}
 
   async generate(html: string): Promise<Readable> {
+    requireFeature("PDF_ENABLED", "PDF generation");
+    if (!this._gotenbergUrl)
+      throw new Error("Set GOTENBERG_URL to enable PDF generation");
+
     const form = new FormData();
     form.append("outputFilename", "ABC");
 

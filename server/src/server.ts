@@ -5,7 +5,7 @@ import { HTTP_SERVER, REDIS_CLIENT } from "./di/identifiers.js";
 import http from "http";
 import { SocketServer } from "#infrastructure/socket/SocketServer.js";
 
-const PORT = process.env.PORT || 5000;
+const PORT = Number(process.env.PORT || 5000);
 const startServer = async () => {
   try {
     console.log("🚀 SERVER STARTED PID:", process.pid);
@@ -16,11 +16,12 @@ const startServer = async () => {
     container.bind(HTTP_SERVER).toConstantValue(server);
     container.get(SocketServer).initialize();
 
-    server.listen(PORT, () => {
-      console.log("Listening to PORT 5000");
+    server.listen(PORT, "0.0.0.0", () => {
+      console.log(`Listening on port ${PORT}`);
     });
   } catch (error) {
-    console.log(error);
+    console.error("Server startup failed", error);
+    process.exit(1);
   }
 };
 

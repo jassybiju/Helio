@@ -1,3 +1,4 @@
+import { isFeatureEnabled } from "#config/features.config.js";
 import { ChatGoogleGenerativeAI } from "@langchain/google-genai";
 import { ContainerModule } from "inversify";
 import { AIChatBotUseCase } from "#application/use-cases/ai/AIChatBot/AIChatBotUseCase.js";
@@ -40,7 +41,9 @@ export const aiBindings = new ContainerModule(({ bind }) => {
     BOOKING_TOOLS,
   ]);
   bind(VECTOR_STORE).toDynamicValue(() =>
-    LangchainQdrantVectorStoreService.create()
+    isFeatureEnabled("QDRANT_ENABLED")
+      ? LangchainQdrantVectorStoreService.create()
+      : null
   );
   bindClass(bind, LangGraphAIAgentService, PinoLoggerService, BOOKING_GRAPH);
   bindClass(

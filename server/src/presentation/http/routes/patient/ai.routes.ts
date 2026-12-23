@@ -1,3 +1,4 @@
+import { isFeatureEnabled } from "#config/features.config.js";
 import { Router } from "express";
 import { authMiddleware } from "../../middlewares/auth.middleware.js";
 import { authorizeMiddleware } from "../../middlewares/authorize.middleware.js";
@@ -17,7 +18,7 @@ export const aiRouter = Router();
 aiRouter.post(
   "/chat",
   (_req, res, next) => {
-    if (process.env.AI_ENABLED === "true") {
+    if (isFeatureEnabled("AI_ENABLED")) {
       return next();
     }
 
