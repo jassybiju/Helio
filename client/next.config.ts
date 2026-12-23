@@ -11,6 +11,11 @@ const nextConfig: NextConfig = {
         hostname: "s3.ap-south-1.amazonaws.com",
         pathname: "/**",
       },
+      {
+        protocol: "https",
+        hostname: "res.cloudinary.com",
+        pathname: "/*/image/authenticated/**",
+      },
     ],
   },
 };

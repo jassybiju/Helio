@@ -15,6 +15,7 @@ import { GetPatientUseCase } from "#application/use-cases/admin/patient/getPatie
 import { MongoDoctorRepository } from "#infrastructure/database/repositories/MongoDoctorRepository.js";
 import { PatientRepository } from "#infrastructure/database/repositories/MongoPatientRepository.js";
 import { PinoLoggerService } from "#infrastructure/services/PinoLoggerService.js";
+import { ProfilePictureStorage } from "#infrastructure/services/ProfilePictureStorage.js";
 import { S3FileUploadService } from "#infrastructure/services/S3FileUploadService.js";
 import { ToggleBlockDoctorUseCase } from "#application/use-cases/admin/doctor/toggleBlock/ToggleBlockDoctorUseCase.js";
 import { ToggleBlockPatientUseCase } from "#application/use-cases/admin/patient/toggleBlock/ToggleBlockPatientUseCase.js";
@@ -45,7 +46,7 @@ export const adminBindings = new ContainerModule(({ bind }) => {
     GetAllDoctorUseCase,
     PinoLoggerService,
     MongoDoctorRepository,
-    S3FileUploadService
+    ProfilePictureStorage
   );
   bindClass(
     bind,
@@ -80,7 +81,7 @@ export const adminBindings = new ContainerModule(({ bind }) => {
     GetAllPatientsUseCase,
     PinoLoggerService,
     PatientRepository,
-    S3FileUploadService
+    ProfilePictureStorage
   );
   bindClass(
     bind,

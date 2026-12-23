@@ -52,6 +52,7 @@ import { PatientRepository } from "#infrastructure/database/repositories/MongoPa
 import { SendMessageUseCase as PatientSendMessageUseCase } from "#application/use-cases/chat/sendMessage/SendMessageUseCase.js";
 import { PinoLoggerService } from "#infrastructure/services/PinoLoggerService.js";
 import { ResubmitVerificationUseCase } from "#application/use-cases/doctor/verification/resubmitVerification/ResubmitVerificationUseCase.js";
+import { ProfilePictureStorage } from "#infrastructure/services/ProfilePictureStorage.js";
 import { S3FileUploadService } from "#infrastructure/services/S3FileUploadService.js";
 import { SetDoctorScheduleUseCase } from "#application/use-cases/doctor/schedule/SetDoctorScheduleUseCase.js";
 import { SkipDoctorAppointmentUseCase } from "#application/use-cases/doctor/appointment/skipAppointment/SkipDoctorAppointmentUseCase.js";
@@ -135,7 +136,7 @@ export const doctorBindings = new ContainerModule(({ bind }) => {
     PatientRepository,
     ChatSessionRepository,
     ChatMessageRepository,
-    S3FileUploadService
+    ProfilePictureStorage
   );
   bindClass(
     bind,
@@ -145,7 +146,7 @@ export const doctorBindings = new ContainerModule(({ bind }) => {
     PatientRepository,
     ChatSessionRepository,
     ChatMessageRepository,
-    S3FileUploadService
+    ProfilePictureStorage
   );
   bindClass(
     bind,
@@ -273,7 +274,7 @@ export const doctorBindings = new ContainerModule(({ bind }) => {
     GetDoctorProfileUseCase,
     PinoLoggerService,
     MongoDoctorRepository,
-    S3FileUploadService
+    ProfilePictureStorage
   );
   bindClass(
     bind,
@@ -300,7 +301,7 @@ export const doctorBindings = new ContainerModule(({ bind }) => {
     DoctorUpdateProfilePictureUseCase,
     PinoLoggerService,
     MongoDoctorRepository,
-    S3FileUploadService
+    ProfilePictureStorage
   );
   bindClass(
     bind,
