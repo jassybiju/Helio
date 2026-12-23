@@ -1,5 +1,6 @@
 import { io, Socket } from "socket.io-client";
 import { getRuntimeConfig } from "./config";
+import { isHostedFrontendHostname } from "../utils/subdomain";
 
 let socket: Socket | null = null;
 
@@ -8,9 +9,16 @@ export function getSocket(): Socket {
     return socket;
   }
 
-  const config = getRuntimeConfig();
-
-  socket = io(config.backendWsUrl, {
+  const isBrowser = typeof window !== "undefined";
+  const useSameOrigin =
+    isBrowser && isHostedFrontendHostname(window.location.hostname);
+  const url = useSameOrigin
+    ? window.location.origin
+    : getRuntimeConfig().backendWsUrl;
+  socket = io(url, {
+    autoConnect: isBrowser,
+    // Next.js removes the trailing slash before running the hosted proxy.
+    addTrailingSlash: !useSameOrigin,
     withCredentials: true,
     reconnection: true,
   });

@@ -8,12 +8,24 @@ import { getRuntimeConfig } from "./libs/config";
 
 const PUBLIC_FILE = /\.(.*)$/;
 const API_PATH = "/v1/api";
+const SOCKET_PATH = "/socket.io";
 
 export function proxy(req: NextRequest) {
   const url = req.nextUrl.clone();
   const host = req.headers.get("host") ?? url.host;
 
   if (isHostedFrontendHostname(host)) {
+    if (
+      url.pathname === SOCKET_PATH ||
+      url.pathname === `${SOCKET_PATH}/`
+    ) {
+      const backend = new URL(
+        process.env.SERVER_BACKEND_URL || getRuntimeConfig().backendWsUrl,
+      );
+      backend.pathname = `${SOCKET_PATH}/`;
+      backend.search = url.search;
+      return NextResponse.rewrite(backend);
+    }
     if (url.pathname === API_PATH || url.pathname.startsWith(`${API_PATH}/`)) {
       const backend = new URL(
         process.env.SERVER_BACKEND_URL || getRuntimeConfig().backendUrl,
