@@ -41,12 +41,14 @@ import { WalletRepository } from "#infrastructure/database/repositories/WalletRe
 import { WalletTransactionRepository } from "#infrastructure/database/repositories/WalletTransactionRepository.js";
 import {
   EMAIL_QUEUE,
+  EMAIL_WORKER,
   GET_EMAIL_QUEUE,
   RAZORPAY,
   RAZORPAY_CLIENT,
   REDIS_CLIENT,
 } from "./identifiers.js";
 import { createEmailQueue } from "#config/bullmq.config.js";
+import { createEmailWorker } from "../workers/createEmailWorker.js";
 import { createRedisClient } from "#config/redis.config.js";
 import { createRazorpay } from "#config/razorpay.config.js";
 
@@ -113,6 +115,10 @@ export const coreBindings = new ContainerModule(({ bind }) => {
   bindClass(bind, PinoLoggerService);
   bind(REDIS_CLIENT).toDynamicValue(createRedisClient);
   bind(EMAIL_QUEUE).toDynamicValue(createEmailQueue);
+  bind(EMAIL_WORKER).toResolvedValue(createEmailWorker, [
+    EmailService,
+    PinoLoggerService,
+  ]);
   bind(GET_EMAIL_QUEUE).toFactory((context) => () => context.get(EMAIL_QUEUE));
   bind(RAZORPAY_CLIENT).toDynamicValue(createRazorpay);
   bind(RAZORPAY).toFactory((context) => () => context.get(RAZORPAY_CLIENT));
