@@ -36,6 +36,7 @@ import { RegisterDoctorUseCase } from "#application/use-cases/doctor/auth/Regist
 import { RegisterPatientUseCase } from "#application/use-cases/patient/auth/RegisterPatientUseCase.js";
 import { ResendOTPUseCase } from "#application/use-cases/auth/ResendOTPUseCase.js";
 import { ResetPasswordUseCase } from "#application/use-cases/auth/ResetPasswordUseCase.js";
+import { ProfilePictureStorage } from "#infrastructure/services/ProfilePictureStorage.js";
 import { S3FileUploadService } from "#infrastructure/services/S3FileUploadService.js";
 import { VerifyOTPUseCase } from "#application/use-cases/auth/VerifyOTPUseCase.js";
 import { WalletRepository } from "#infrastructure/database/repositories/WalletRepository.js";
@@ -56,9 +57,14 @@ export const authBindings = new ContainerModule(({ bind }) => {
     bind,
     DoctorGetMeHandler,
     MongoDoctorRepository,
-    S3FileUploadService
+    ProfilePictureStorage
   );
-  bindClass(bind, PatientGetMeHandler, PatientRepository, S3FileUploadService);
+  bindClass(
+    bind,
+    PatientGetMeHandler,
+    PatientRepository,
+    ProfilePictureStorage
+  );
   bindClass(bind, AdminGetMeHandler, AdminRepository);
   bindClass(
     bind,

@@ -48,6 +48,7 @@ import { RemovePatientConditionUseCase } from "#application/use-cases/patient/pr
 import { RespondPatientCancelAndRefundAppointmentUseCase } from "#application/use-cases/patient/appointments/cancellation/cancelAndRefundResponse/RespondPatientCancelAndRefundUseCase.js";
 import { RespondPatientResheduleAppointmentUseCase } from "#application/use-cases/patient/appointments/cancellation/reschedule/RespondPatientResheduleAppointmentUseCase.js";
 import { ReviewRepository } from "#infrastructure/database/repositories/ReviewRepository.js";
+import { ProfilePictureStorage } from "#infrastructure/services/ProfilePictureStorage.js";
 import { S3FileUploadService } from "#infrastructure/services/S3FileUploadService.js";
 import { SearchDoctorsUseCase } from "#application/use-cases/patient/appointments/searchDoctors/SearchDoctorsUseCase.js";
 import { SlotGenerator } from "#application/service/SlotGenerator.js";
@@ -94,7 +95,7 @@ export const patientBindings = new ContainerModule(({ bind }) => {
     MongoDoctorRepository,
     ConsultationRepository,
     LabReportRepository,
-    S3FileUploadService
+    ProfilePictureStorage
   );
   bindClass(
     bind,
@@ -186,7 +187,7 @@ export const patientBindings = new ContainerModule(({ bind }) => {
     DoctorShiftRepository,
     MongoDoctorRepository,
     SlotGenerator,
-    S3FileUploadService
+    ProfilePictureStorage
   );
   bindClass(
     bind,
@@ -199,7 +200,7 @@ export const patientBindings = new ContainerModule(({ bind }) => {
     AppointmentRepository,
     ReviewRepository,
     PatientRepository,
-    S3FileUploadService
+    ProfilePictureStorage
   );
   bindClass(
     bind,
@@ -255,7 +256,7 @@ export const patientBindings = new ContainerModule(({ bind }) => {
     GetPatientProfileUseCase,
     PinoLoggerService,
     PatientRepository,
-    S3FileUploadService
+    ProfilePictureStorage
   );
   bindClass(
     bind,
@@ -302,7 +303,7 @@ export const patientBindings = new ContainerModule(({ bind }) => {
     PatientUpdateProfilePictureUseCase,
     PinoLoggerService,
     PatientRepository,
-    S3FileUploadService
+    ProfilePictureStorage
   );
   bindClass(
     bind,

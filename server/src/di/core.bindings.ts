@@ -6,6 +6,7 @@ import { BcryptPasswordService } from "#infrastructure/services/BcryptPasswordSe
 import { BullMQMessageQueue } from "#infrastructure/services/BullMQMessageQueue.js";
 import { ChatMessageRepository } from "#infrastructure/database/repositories/ChatMessageRepository.js";
 import { ChatSessionRepository } from "#infrastructure/database/repositories/ChatSessionRepository.js";
+import { CloudinaryFileUploadService } from "#infrastructure/services/CloudinaryFileUploadService.js";
 import { ConsultationRepository } from "#infrastructure/database/repositories/ConsultationRepository.js";
 import { CreateAdminUseCase } from "#application/use-cases/admin/auth/CreateAdminUseCase.js";
 import { CryptoRefreshTokenService } from "#infrastructure/services/CryptoRefreshTokenService.js";
@@ -27,6 +28,7 @@ import { PatientRepository } from "#infrastructure/database/repositories/MongoPa
 import { PatientValidator } from "#application/validators/PatientValidator.js";
 import { PaymentServiceFactory } from "#application/service/PaymentServiceFactory.js";
 import { PinoLoggerService } from "#infrastructure/services/PinoLoggerService.js";
+import { ProfilePictureStorage } from "#infrastructure/services/ProfilePictureStorage.js";
 import { RazorpayPaymentService } from "#infrastructure/services/RazorpayPaymentService.js";
 import { RedisOTPRepository } from "#infrastructure/database/repositories/RedisOTPRepository.js";
 import { RedisResetTokenService } from "#infrastructure/services/RedisResetTokenService.js";
@@ -64,6 +66,13 @@ export const coreBindings = new ContainerModule(({ bind }) => {
   bindClass(bind, WalletTransactionRepository, PinoLoggerService);
   bindClass(bind, WalletRepository, PinoLoggerService);
   bindClass(bind, S3FileUploadService);
+  bindClass(bind, CloudinaryFileUploadService);
+  bindClass(
+    bind,
+    ProfilePictureStorage,
+    CloudinaryFileUploadService,
+    S3FileUploadService
+  );
   bindClass(bind, ChatSessionRepository, PinoLoggerService);
   bindClass(bind, ConsultationRepository, PinoLoggerService);
   bindClass(bind, NanoidGenerator);
