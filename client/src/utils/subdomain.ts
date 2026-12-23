@@ -4,6 +4,9 @@ export function isHostedFrontendHostname(host: string): boolean {
 }
 
 export function getRoleFromPath(pathname: string): "doctor" | "admin" | null {
+  // Patients book and check out under /doctor/:id on the shared hostname.
+  if (/^\/doctor\/[^/]+\/(booking|checkout)\/?$/.test(pathname)) return null;
+
   const role = pathname.split("/")[1];
   return role === "doctor" || role === "admin" ? role : null;
 }
