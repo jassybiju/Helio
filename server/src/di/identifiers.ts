@@ -8,6 +8,7 @@ import type { Server as SocketIOServer } from "socket.io";
 import type { LangchainQdrantVectorStoreService } from "#infrastructure/ai/vectorStore/LangchainQdrantVectorStoreService.js";
 import type { createBookingGraph } from "#infrastructure/ai/graph/chat/chat.graph.js";
 import type { createBookingTools } from "#infrastructure/ai/graph/chat/chat.tools.js";
+import type { createEmailWorker } from "../workers/createEmailWorker.js";
 
 export const RAZORPAY = Symbol("Razorpay") as ServiceIdentifier<() => Razorpay>;
 export const RAZORPAY_CLIENT = Symbol(
@@ -17,6 +18,9 @@ export const REDIS_CLIENT = Symbol(
   "Redis client"
 ) as ServiceIdentifier<RedisClientType>;
 export const EMAIL_QUEUE = Symbol("Email queue") as ServiceIdentifier<Queue>;
+export const EMAIL_WORKER = Symbol("Email worker") as ServiceIdentifier<
+  ReturnType<typeof createEmailWorker>
+>;
 export const GET_EMAIL_QUEUE = Symbol(
   "Email queue accessor"
 ) as ServiceIdentifier<() => Queue>;
