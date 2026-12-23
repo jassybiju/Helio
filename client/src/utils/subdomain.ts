@@ -3,6 +3,18 @@ export function isHostedFrontendHostname(host: string): boolean {
   return hostname.endsWith(".vercel.app") || hostname.endsWith(".onrender.com");
 }
 
+export function getRoleFromPath(pathname: string): "doctor" | "admin" | null {
+  const role = pathname.split("/")[1];
+  return role === "doctor" || role === "admin" ? role : null;
+}
+
+export function getRoleBasePath(host: string, role: string): string {
+  return isHostedFrontendHostname(host) &&
+    (role === "doctor" || role === "admin")
+    ? `/${role}`
+    : "";
+}
+
 export function getValidSubdomain(host: string): string {
   let subdomain: string | null = "";
   if (!host && typeof window !== "undefined") {

@@ -1,3 +1,4 @@
+import { useRoleRouter as useRouter } from "@/src/layout/RoleNavigation";
 import {
   Clock,
   ExternalLink,
@@ -13,7 +14,6 @@ import {
   CONSULTATION_TYPE,
 } from "@/src/types/appointment.types";
 import useDoctorTodayAppointment from "../hooks/useDoctorTodayAppointment";
-import { useRouter } from "next/navigation";
 
 const AppointmentCard = ({
   appointment,

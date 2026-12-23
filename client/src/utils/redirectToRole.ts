@@ -1,8 +1,13 @@
-import { isHostedFrontendHostname } from "./subdomain";
+import { getRoleBasePath, isHostedFrontendHostname } from "./subdomain";
 
 export const redirectToRole = (role: string, path: string = "/") => {
   const protocol = window.location.protocol;
   const hostname = window.location.hostname;
+  if (isHostedFrontendHostname(hostname)) {
+    window.location.href = `${window.location.origin}${getRoleBasePath(hostname, role)}${path}`;
+    return;
+  }
+
   const hostParts = hostname.split(".");
   const port = window.location.port;
 
@@ -14,10 +19,7 @@ export const redirectToRole = (role: string, path: string = "/") => {
   const portPart = port ? `:${port}` : "";
   let url;
   if (role === "patient") {
-    const patientHost = isHostedFrontendHostname(hostname)
-      ? hostname
-      : baseDomain;
-    url = `${protocol}//${patientHost}${portPart}${path}`;
+    url = `${protocol}//${baseDomain}${portPart}${path}`;
   } else {
     url = `${protocol}//${role}.${baseDomain}${portPart}${path}`;
   }

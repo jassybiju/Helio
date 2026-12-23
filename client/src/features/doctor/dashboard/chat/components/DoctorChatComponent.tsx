@@ -1,6 +1,7 @@
 "use client";
 
-import { useParams, useRouter } from "next/navigation";
+import { useRoleRouter as useRouter } from "@/src/layout/RoleNavigation";
+import { useParams } from "next/navigation";
 import ConsultationChat from "@/src/features/shared/chat/components/ConsultationChat";
 import { useDoctorChat } from "../hooks/useDoctorChat";
 

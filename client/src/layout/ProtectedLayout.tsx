@@ -1,8 +1,9 @@
 "use client";
 
+import { useRolePathname as usePathname, useRoleRouter as useRouter } from "@/src/layout/RoleNavigation";
 import React, { useEffect } from "react";
 import { DOCTOR_STATUS, USER_ROLES } from "../types/user.types";
-import { usePathname, useRouter } from "next/navigation";
+
 import { redirectToRole } from "../utils/redirectToRole";
 import { useAuth } from "../features/auth/hooks/useAuth";
 import { getSubdomain } from "../utils/getSubdomain";

@@ -1,6 +1,7 @@
 "use client";
+import { useRoleRouter as useRouter } from "@/src/layout/RoleNavigation";
 import React, { useEffect } from "react";
-import { useRouter } from "next/navigation";
+
 import { getSubdomain } from "../utils/getSubdomain";
 import { redirectToRole } from "../utils/redirectToRole";
 import { getExpectedSubdomain } from "../utils/getExpectedSubdomain";

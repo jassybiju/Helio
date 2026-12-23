@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useRoleRouter as useRouter } from "@/src/layout/RoleNavigation";
 import React from "react";
 import { authService } from "../../services/auth.service";
 import VerifyOTPForm from "@/src/features/auth/components/VerifyOTPForm";

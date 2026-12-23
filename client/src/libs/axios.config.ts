@@ -5,6 +5,7 @@ import axios, {
 } from "axios";
 import { invalidateQuery } from "./queryClient";
 import { getRuntimeConfig } from "./config";
+import { isHostedFrontendHostname } from "../utils/subdomain";
 
 const isServer = typeof window === "undefined";
 const getBackendUrl = () => {
@@ -19,7 +20,9 @@ const getBackendUrl = () => {
     return url;
   }
 
-  return getRuntimeConfig().backendUrl;
+  return isHostedFrontendHostname(window.location.hostname)
+    ? "/v1/api"
+    : getRuntimeConfig().backendUrl;
 };
 
 export const apiClient = axios.create({

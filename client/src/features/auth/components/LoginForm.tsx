@@ -1,10 +1,11 @@
 "use client";
 
+import { RoleLink as Link } from "@/src/layout/RoleNavigation";
 import React from "react";
 import { useLogin } from "../hooks/useLogin";
 import Input from "@/src/components/ui/Input";
 import ClayButton from "@/src/components/ui/ClayButton";
-import Link from "next/link";
+
 import LoginByGoogleComponent from "@/src/layout/LoginByGoogleComponent";
 import { GoogleLoginFn, LoginFn } from "../types/auth.types";
 

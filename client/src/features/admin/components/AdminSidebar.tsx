@@ -1,5 +1,6 @@
 "use client";
 
+import { useRolePathname as usePathname, RoleLink as Link } from "@/src/layout/RoleNavigation";
 import {
   ClipboardPlus,
   DollarSign,
@@ -8,8 +9,7 @@ import {
   Stethoscope,
   Users,
 } from "lucide-react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+
 import React from "react";
 import { useLogout } from "../../auth/hooks/useLogout";
 import Image from "next/image";

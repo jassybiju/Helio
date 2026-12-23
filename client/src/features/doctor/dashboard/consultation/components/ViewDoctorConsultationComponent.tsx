@@ -1,5 +1,6 @@
 "use client";
 
+import { useRoleRouter as useRouter } from "@/src/layout/RoleNavigation";
 import { useEffect } from "react";
 import {
   Plus,
@@ -12,7 +13,7 @@ import {
   Check,
   Eye,
 } from "lucide-react";
-import { useRouter } from "next/navigation";
+
 import useDoctorConsultation, {
   TAB_TYPES,
 } from "../hooks/useDoctorConsultation";

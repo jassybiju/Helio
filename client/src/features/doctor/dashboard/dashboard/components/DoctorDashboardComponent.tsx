@@ -1,5 +1,6 @@
 "use client";
 
+import { RoleLink as Link } from "@/src/layout/RoleNavigation";
 import React, { useState } from "react";
 import {
   LineChart,
@@ -16,7 +17,7 @@ import {
 import { Calendar, Clock, CheckCircle, Users, Wallet } from "lucide-react";
 import ClayWrapper from "@/src/components/ui/ClayWrapper";
 import { useDoctorDashboardQuery } from "../hooks/useDoctorDashboardQuery";
-import Link from "next/link";
+
 // Mock Data
 const kpiCards = [
   {
