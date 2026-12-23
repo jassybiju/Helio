@@ -1,17 +1,17 @@
 import type { IChatSessionRepository } from "#application/ports/repositories/IChatSessionRepository.js";
-import { logger } from "#shared/utils/logger.utils.js";
-import type { Server, Socket } from "socket.io";
+import type { ILogger } from "#application/ports/services/ILogger.js";
+import type { Socket } from "socket.io";
 
 export class ChatHandler {
   constructor(
-    private readonly _io: Server,
-    private readonly _chatSessionRepo: IChatSessionRepository
+    private readonly _chatSessionRepo: IChatSessionRepository,
+    private readonly logger: ILogger
   ) {}
 
   register(socket: Socket) {
     socket.on("chat:join-room", async (chatId) => {
       try {
-        logger.info("User Joining Chat", { chatId });
+        this.logger.info("User Joining Chat", { chatId });
 
         const chatSession = await this._chatSessionRepo.findById(chatId);
 
@@ -36,12 +36,12 @@ export class ChatHandler {
 
         socket.join(this._room(chatId));
 
-        logger.info("User Joined Chat", {
+        this.logger.info("User Joined Chat", {
           chatId,
           userId,
         });
       } catch (error) {
-        logger.error("Failed to join chat", error);
+        this.logger.error("Failed to join chat", error);
 
         socket.emit("chat:error", {
           message: "Failed to join chat",

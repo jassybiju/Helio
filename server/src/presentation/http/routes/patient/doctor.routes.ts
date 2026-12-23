@@ -1,6 +1,9 @@
 import { Router } from "express";
-import { patientDoctorController } from "../../di/patient/appointment/search.di.js";
+import { container } from "../../../../di/container.js";
+import { PatientDoctorController } from "../../controllers/patient/appointment/search.controller.js";
 import { optionalAuthMiddleware } from "../../middlewares/optionalAuth.middleware.js";
+
+const patientDoctorController = container.get(PatientDoctorController);
 
 export const patientDoctorRouter = Router();
 

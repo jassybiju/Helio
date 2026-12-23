@@ -1,4 +1,4 @@
-import { redisClient } from "#config/redis.config.js";
+import type { RedisClientType } from "redis";
 import { AppError } from "#shared/errors/AppError.js";
 import { HTTPStatus } from "#shared/types/HTTPStatus.js";
 
@@ -7,6 +7,8 @@ import { HTTPStatus } from "#shared/types/HTTPStatus.js";
  * Handles generic Redis Operations
  */
 export class RedisBaseRepository {
+  constructor(private readonly redisClient: RedisClientType) {}
+
   /**
    * Set a value in redis with TTL in seconds
    * @param key Redis Key
@@ -24,11 +26,11 @@ export class RedisBaseRepository {
         HTTPStatus.INTERNAL_ERROR
       );
     }
-    await redisClient.setEx(key, ttlSeconds, JSON.stringify(value));
+    await this.redisClient.setEx(key, ttlSeconds, JSON.stringify(value));
   }
 
   protected async get<T>(key: string): Promise<T | string | null> {
-    const value = await redisClient.get(key);
+    const value = await this.redisClient.get(key);
     if (!value) {
       return null;
     }
@@ -40,6 +42,6 @@ export class RedisBaseRepository {
   }
 
   protected async delete(key: string): Promise<void> {
-    await redisClient.del(key);
+    await this.redisClient.del(key);
   }
 }

@@ -1,5 +1,6 @@
 import { Router } from "express";
-import { doctorConsultationController } from "../../di/doctor/consultation.di.js";
+import { container } from "../../../../di/container.js";
+import { ConsultationController } from "../../controllers/doctor/consultation.controller.js";
 import { authMiddleware } from "../../middlewares/auth.middleware.js";
 import { authorizeMiddleware } from "../../middlewares/authorize.middleware.js";
 import { USER_ROLES } from "#domain/common/enums/user-roles.enum.js";
@@ -10,6 +11,8 @@ import {
   doctorUpdateVitalsSchema,
   doctorViewHistorySchema,
 } from "../../schemas/doctor/consultation.schema.js";
+
+const doctorConsultationController = container.get(ConsultationController);
 
 export const doctorConsultationRoutes = Router();
 

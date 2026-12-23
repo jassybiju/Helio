@@ -2,7 +2,10 @@ import { Router } from "express";
 import { authMiddleware } from "../../middlewares/auth.middleware.js";
 import { authorizeMiddleware } from "../../middlewares/authorize.middleware.js";
 import { USER_ROLES } from "#domain/common/enums/user-roles.enum.js";
-import { adminDoctorController } from "../../di/admin/doctor.di.js";
+import { container } from "../../../../di/container.js";
+import { AdminDoctorController } from "../../controllers/admin/doctor.controller.js";
+
+const adminDoctorController = container.get(AdminDoctorController);
 
 export const adminDoctorRouter = Router();
 

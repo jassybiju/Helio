@@ -1,6 +1,7 @@
 import { connectDB } from "#config/mongo.config.js";
 import { app } from "./app.js";
-import { connectRedis } from "#config/redis.config.js";
+import { container } from "./di/container.js";
+import { HTTP_SERVER, REDIS_CLIENT } from "./di/identifiers.js";
 import http from "http";
 import { SocketServer } from "#infrastructure/socket/SocketServer.js";
 
@@ -8,14 +9,12 @@ const PORT = process.env.PORT || 5000;
 const startServer = async () => {
   try {
     console.log("🚀 SERVER STARTED PID:", process.pid);
-    await connectRedis();
+    await container.get(REDIS_CLIENT).connect();
+    console.log("Redis connected");
     await connectDB();
     const server = http.createServer(app);
-    const socketServer = new SocketServer(server);
-    socketServer.initialize();
-
-    // ,    registerSocketHandlers(io);
-    // io.use(socketAuthMiddleware);
+    container.bind(HTTP_SERVER).toConstantValue(server);
+    container.get(SocketServer).initialize();
 
     server.listen(PORT, () => {
       console.log("Listening to PORT 5000");

@@ -1,6 +1,10 @@
 import { Router } from "express";
-import { documentUpload } from "#config/multer.config.js";
-import { doctorAuthController } from "../../di/doctor/auth.di.js";
+import { container } from "../../../../di/container.js";
+import { DOCUMENT_UPLOAD } from "../../../../di/identifiers.js";
+import { DoctorAuthController } from "../../controllers/doctor/auth.controller.js";
+
+const documentUpload = container.get(DOCUMENT_UPLOAD);
+const doctorAuthController = container.get(DoctorAuthController);
 
 export const doctorAuthRouter = Router();
 

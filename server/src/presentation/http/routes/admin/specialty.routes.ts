@@ -1,8 +1,11 @@
 import { Router } from "express";
-import { specialityController } from "../../di/specialty.di.js";
+import { container } from "../../../../di/container.js";
+import { SpecialtyController } from "../../controllers/speciality.controller.js";
 import { authMiddleware } from "../../middlewares/auth.middleware.js";
 import { authorizeMiddleware } from "../../middlewares/authorize.middleware.js";
 import { USER_ROLES } from "#domain/common/enums/user-roles.enum.js";
+
+const specialityController = container.get(SpecialtyController);
 
 export const adminSpecialtyRouter = Router();
 

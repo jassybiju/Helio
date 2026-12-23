@@ -1,6 +1,9 @@
 import { Router } from "express";
 import { authMiddleware } from "../middlewares/auth.middleware.js";
-import { walletController } from "../di/wallet.di.js";
+import { container } from "../../../di/container.js";
+import { WalletController } from "../controllers/wallet.controller.js";
+
+const walletController = container.get(WalletController);
 
 export const walletRouter = Router();
 

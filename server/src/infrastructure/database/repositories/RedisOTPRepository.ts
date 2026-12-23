@@ -1,3 +1,4 @@
+import type { RedisClientType } from "redis";
 import type { IOTPRepository } from "#application/ports/repositories/IOTPRepository.js";
 import type { ILogger } from "#application/ports/services/ILogger.js";
 import type { OTP } from "#domain/entities/OTP.js";
@@ -11,8 +12,11 @@ export class RedisOTPRepository
   extends RedisBaseRepository
   implements IOTPRepository
 {
-  constructor(private readonly _logger: ILogger) {
-    super();
+  constructor(
+    private readonly _logger: ILogger,
+    redisClient: RedisClientType
+  ) {
+    super(redisClient);
   }
 
   async save(otp: OTP): Promise<void> {

@@ -3,7 +3,6 @@ import pino from "pino";
 
 export class PinoLoggerService implements ILogger {
   private readonly _logger;
-  private static instance: PinoLoggerService;
   constructor() {
     // const filePath = path.join(process.cwd(), "logs");
     const transport = pino.transport({
@@ -21,14 +20,6 @@ export class PinoLoggerService implements ILogger {
       // },
     });
     this._logger = pino(transport);
-  }
-
-  public static getInstance(): PinoLoggerService {
-    if (!PinoLoggerService.instance) {
-      PinoLoggerService.instance = new PinoLoggerService();
-    }
-
-    return PinoLoggerService.instance;
   }
 
   info(

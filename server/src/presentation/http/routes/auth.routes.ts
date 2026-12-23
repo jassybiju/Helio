@@ -1,7 +1,11 @@
 import { Router } from "express";
-import { authController } from "../di/auth.di.js";
+import { container } from "../../../di/container.js";
+import { AuthController } from "../controllers/auth.controller.js";
 import { authMiddleware } from "../middlewares/auth.middleware.js";
-import { checkBlockMiddleware } from "../di/middleware.di.js";
+import { CheckBlockMiddleware } from "../middlewares/checkBlocked.middleware.js";
+
+const authController = container.get(AuthController);
+const checkBlockMiddleware = container.get(CheckBlockMiddleware);
 
 export const authRouter = Router();
 

@@ -1,3 +1,4 @@
+import type { RedisClientType } from "redis";
 import type {
   ISessionRepository,
   SessionData,
@@ -12,8 +13,11 @@ export class RedisSessionRepository
   extends RedisBaseRepository
   implements ISessionRepository
 {
-  constructor(private readonly _logger: ILogger) {
-    super();
+  constructor(
+    private readonly _logger: ILogger,
+    redisClient: RedisClientType
+  ) {
+    super(redisClient);
   }
 
   private _getTokenKey(token: string) {
