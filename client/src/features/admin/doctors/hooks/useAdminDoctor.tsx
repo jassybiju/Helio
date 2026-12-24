@@ -1,9 +1,10 @@
+import { useRoleRouter as useRouter } from "@/src/layout/RoleNavigation";
 import { useState } from "react";
 import { DoctorQueryParams, useDoctorsQuery } from "./useDoctorsQuery";
 import { ColumnType } from "@/src/components/TableComponent";
 import { Doctor } from "../../services/doctor.service";
 import { Eye, Lock, Unlock } from "lucide-react";
-import { useRouter } from "next/navigation";
+
 import { ConfirmModal } from "@/src/components/ConfirmModal";
 import { useModal } from "@/src/hooks/useModal";
 import { useToggleBlockDoctor } from "./useToggleBlockDoctor";

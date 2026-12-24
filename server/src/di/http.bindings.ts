@@ -31,7 +31,7 @@ import { WalletController } from "../presentation/http/controllers/wallet.contro
 import { WalletRepository } from "#infrastructure/database/repositories/WalletRepository.js";
 import { WalletTransactionRepository } from "#infrastructure/database/repositories/WalletTransactionRepository.js";
 import type { IPdfUseCase } from "#application/ports/use-cases/pdf/IPdfUseCase.js";
-import { DOCUMENT_UPLOAD, GET_RAZORPAY, PDF_GENERATOR } from "./identifiers.js";
+import { DOCUMENT_UPLOAD, PDF_GENERATOR, RAZORPAY } from "./identifiers.js";
 
 export const httpBindings = new ContainerModule(({ bind }) => {
   bind(DOCUMENT_UPLOAD).toResolvedValue(createDocumentUpload, [
@@ -118,7 +118,7 @@ export const httpBindings = new ContainerModule(({ bind }) => {
     WalletRepository,
     WalletTransactionRepository,
     NanoidGenerator,
-    GET_RAZORPAY,
+    RAZORPAY,
     MongoUnitOfWork
   );
   bindClass(

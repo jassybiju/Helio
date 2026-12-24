@@ -1,12 +1,13 @@
 "use client";
 
+import { useRoleRouter as useRouter } from "@/src/layout/RoleNavigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import {
   DoctorCompleteProfileFormData,
   doctorCompleteProfileSchema,
 } from "../schema/profile.schema";
-import { useRouter } from "next/navigation";
+
 import axios from "axios";
 import { invalidateQuery } from "@/src/libs/queryClient";
 import { doctorProfileService } from "../../services/profile.service";

@@ -4,6 +4,7 @@ import type {
 } from "#application/ports/services/IPDFGeneratorService.js";
 import type { IPatientAppointmentPdfView } from "#application/use-cases/pdf/patientAppointment/IPatientAppointmentPdfView.js";
 import type { IPatientInvoicePDFView } from "#application/use-cases/pdf/patientInvoice/IPatientInvoicePDFView.js";
+import { requireFeature } from "#config/features.config.js";
 import { PDF_TYPE } from "#shared/types/pdf.type.js";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -18,6 +19,7 @@ export class PdfKitGenerator implements IPDFGeneratorService {
   private readonly bold = readFileSync(require.resolve("dejavu-fonts-ttf/ttf/DejaVuSans-Bold.ttf"));
 
   async generate(request: PdfDocumentRequest) {
+    requireFeature("PDF_ENABLED", "PDF generation");
     const title = request.type === PDF_TYPE.PATIENT_INVOICE
       ? "Payment Receipt"
       : "Appointment Report";

@@ -28,7 +28,7 @@ export class AddMoneyUseCase implements IAddMoneyUseCase {
     amount: number;
     currency: "INR";
   }> {
-    // TODO : Add Atomicitiy HERE
+    const razorpay = this.getRazorpay();
 
     this._logger.info("Add money attempt", { userId, amount });
     return this._uow.execute(async (session) => {
@@ -51,7 +51,7 @@ export class AddMoneyUseCase implements IAddMoneyUseCase {
         referenceId: null,
         description: `Amount add to wallet at ${new Date().toDateString()}`,
       });
-      const order = await this.getRazorpay().orders.create({
+      const order = await razorpay.orders.create({
         amount: amount * 100,
         currency: "INR",
         receipt: transaction.id,

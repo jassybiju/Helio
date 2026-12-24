@@ -1,5 +1,6 @@
+import { useRoleRouter as useRouter } from "@/src/layout/RoleNavigation";
 import { useModal } from "@/src/hooks/useModal";
-import { useRouter } from "next/navigation";
+
 import { useEffect } from "react";
 import { usePatientQuery } from "./usePatientQuery";
 import { PatientView } from "../../services/patient.service";
@@ -13,7 +14,7 @@ export const useAdminPatientView = (id: string) => {
   const { open } = useModal();
   const { mutate } = useToggleBlockPatient();
   useEffect(() => {
-    if (isError) router.replace("/patient");
+    if (isError) router.replace("/patients");
   }, [isError, router]);
 
   const handleToggleBlock = () => {

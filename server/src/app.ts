@@ -1,10 +1,10 @@
+import { isFeatureEnabled } from "#config/features.config.js";
 import express, {
   type NextFunction,
   type Request,
   type Response,
 } from "express";
 import { PinoLoggerService } from "#infrastructure/services/PinoLoggerService.js";
-import { isFeatureEnabled } from "#config/features.config.js";
 import type { AppError } from "#shared/errors/AppError.js";
 import { errorResponse } from "#shared/utils/apiReponse.utils.js";
 import cors from "cors";
@@ -40,6 +40,11 @@ export const app = express();
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+const observabilityEnabled = isFeatureEnabled("OBSERVABILITY_ENABLED");
+if (observabilityEnabled || isFeatureEnabled("HTTP_LOG_ENABLED")) {
+  app.use(morgan("dev"));
+}
+
 const allowedOrigins = new Set(
   (process.env.CORS_ORIGINS ?? "")
     .split(",")
@@ -57,7 +62,7 @@ app.use(
   })
 );
 
-if (isFeatureEnabled("OBSERVABILITY_ENABLED")) {
+if (observabilityEnabled || isFeatureEnabled("METRICS_ENABLED")) {
   const registry = new client.Registry();
   client.collectDefaultMetrics({ register: registry });
 
@@ -69,7 +74,6 @@ if (isFeatureEnabled("OBSERVABILITY_ENABLED")) {
     registers: [registry],
   });
 
-  app.use(morgan("dev"));
   app.use(
     responseTime((req: Request, res: Response, time) => {
       requestDuration
@@ -116,7 +120,9 @@ app.get("/health", (req, res) => {
   res.json({ health_status: "API is healthy" });
 });
 
-appointmentExpiryJob(expireAppointmentsUseCase, logger);
+if (isFeatureEnabled("APPOINTMENT_EXPIRY_ENABLED")) {
+  appointmentExpiryJob(expireAppointmentsUseCase, logger);
+}
 
 app.use((req: Request, res: Response, _next: NextFunction) => {
   return res.status(HTTPStatus.NOT_FOUND).json(errorResponse("No Endpoint"));

@@ -1,6 +1,7 @@
+import { useRoleRouter as useRouter } from "@/src/layout/RoleNavigation";
 import { useEffect, useState } from "react";
 import { useDoctorQuery } from "./useDoctorQuery";
-import { useRouter } from "next/navigation";
+
 import { DoctorView } from "../../services/doctor.service";
 import { useModal } from "@/src/hooks/useModal";
 import ViewPDFModal from "@/src/components/ViewPDFModal";

@@ -1,3 +1,4 @@
+import { useRoleRouter as useRouter } from "@/src/layout/RoleNavigation";
 import {
   APPOINTMENT_STATUS,
   CONSULTATION_TYPE,
@@ -8,7 +9,7 @@ import { ColumnType } from "@/src/components/TableComponent";
 import { APPOINTMENT_LIST } from "../../../services/appointment.service";
 import { ExternalLink, Eye, Play, X } from "lucide-react";
 import { useStartDoctorConsultation } from "./useStartDoctorConsultation";
-import { useRouter } from "next/navigation";
+
 import { useModal } from "@/src/hooks/useModal";
 import ViewDoctorAppointmentModal from "../components/ViewDoctorAppointmentModal";
 

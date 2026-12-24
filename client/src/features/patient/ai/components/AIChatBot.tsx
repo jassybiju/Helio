@@ -1,5 +1,6 @@
 "use client";
 
+import { isAxiosError } from "axios";
 import { Loader2, MessageCircle } from "lucide-react";
 import React, { useEffect, useRef, useState } from "react";
 import { useSendAIMessage } from "../hooks/useSendAIMessage";
@@ -48,13 +49,15 @@ const AIChatBot = () => {
             },
           ]);
         },
-        onError: () => {
+        onError: (error) => {
           setMessages((prev) => [
             ...prev,
             {
               role: "assistant",
               content:
-                "Sorry, something went wrong. Please try again.",
+                isAxiosError(error) && error.response?.status === 503
+                  ? "The AI assistant is temporarily unavailable."
+                  : "Something went wrong. Please try again.",
             },
           ]);
         },

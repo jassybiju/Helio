@@ -1,43 +1,56 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getValidSubdomain } from "./utils/subdomain";
+import {
+  getRoleFromPath,
+  getValidSubdomain,
+  isHostedFrontendHostname,
+} from "./utils/subdomain";
+import { getRuntimeConfig } from "./libs/config";
 
-const PUBLIC_FILE = /\.(.*)$/; // Files
+const PUBLIC_FILE = /\.(.*)$/;
+const API_PATH = "/v1/api";
+const SOCKET_PATH = "/socket.io";
 
 export function proxy(req: NextRequest) {
   const url = req.nextUrl.clone();
-  const allowed = ["doctor", "admin", "www", ""];
-  const host = req.headers.get("host") || "";
+  const host = req.headers.get("host") ?? url.host;
 
-  // HANDLES REDIRECTION BASED ON SUBDOMAIN
-  if (PUBLIC_FILE.test(url.pathname) || url.pathname.includes("_next")) return;
-
-  let subdomain = getValidSubdomain(host);
-
-  // return new Response(`Host: ${host}, Subdomain: ${subdomain}`);
-  if (!allowed.includes(subdomain)) {
-    console.log(`Invalid subdomain ${subdomain}, ${host}`);
-    return NextResponse.redirect(new URL("/unauthorized", req.url));
+  if (isHostedFrontendHostname(host)) {
+    if (
+      url.pathname === SOCKET_PATH ||
+      url.pathname === `${SOCKET_PATH}/`
+    ) {
+      const backend = new URL(
+        process.env.SERVER_BACKEND_URL || getRuntimeConfig().backendWsUrl,
+      );
+      backend.pathname = `${SOCKET_PATH}/`;
+      backend.search = url.search;
+      return NextResponse.rewrite(backend);
+    }
+    if (url.pathname === API_PATH || url.pathname.startsWith(`${API_PATH}/`)) {
+      const backend = new URL(
+        process.env.SERVER_BACKEND_URL || getRuntimeConfig().backendUrl,
+      );
+      backend.pathname =
+        backend.pathname.replace(/\/$/, "") +
+        url.pathname.slice(API_PATH.length);
+      backend.search = url.search;
+      return NextResponse.rewrite(backend);
+    }
+    if (getRoleFromPath(url.pathname)) return NextResponse.next();
   }
 
-  if (subdomain === "") subdomain = "patient";
-
-
-  // JUST CHANGED 
-  // if (
-  //   url.pathname === `/${subdomain}` ||
-  //   url.pathname.startsWith(`/${subdomain}/`)
-  // ) {
-  //   return NextResponse.next();
-  // }
-
-  // redirecting path based on subdomain
-  if (subdomain) {
-    console.log(
-      `>>>>REWRITING : ${url.pathname} to /${subdomain}${url.pathname}`,
-    );
-    url.pathname = `/${subdomain}${url.pathname}`;
+  if (PUBLIC_FILE.test(url.pathname) || url.pathname.includes("_next")) {
+    return NextResponse.next();
   }
-  if (url.pathname.startsWith("/")) return NextResponse.rewrite(url);
+
+  const subdomain = getValidSubdomain(host);
+  if (subdomain !== "" && subdomain !== "doctor" && subdomain !== "admin") {
+    return new NextResponse("Not found", { status: 404 });
+  }
+
+  const role = subdomain || "patient";
+  url.pathname = `/${role}${url.pathname}`;
+  return NextResponse.rewrite(url);
 }
 
 export const config = {

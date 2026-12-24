@@ -1,13 +1,14 @@
 "use client";
 
+import { useRolePathname as usePathname, useRoleRouter as useRouter } from "@/src/layout/RoleNavigation";
 import React, { useEffect } from "react";
 import { DOCTOR_STATUS, USER_ROLES } from "../types/user.types";
-import { usePathname, useRouter } from "next/navigation";
+
 import { redirectToRole } from "../utils/redirectToRole";
 import { useAuth } from "../features/auth/hooks/useAuth";
 import { getSubdomain } from "../utils/getSubdomain";
 import { getExpectedSubdomain } from "../utils/getExpectedSubdomain";
-import {  useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "react-toastify";
 import { getSocket } from "../libs/socket";
 
@@ -68,41 +69,24 @@ const ProtectedLayout = ({ children, role }: PropType) => {
     isProfileCompletePage,
   ]);
 
-  // * SOCKET FOR NOTIFICATION
-  const socket = getSocket()
-  const queryClient = useQueryClient()
+  const queryClient = useQueryClient();
   useEffect(() => {
-    if (!user) return;
+    if (!user || user.role !== role || isError) return;
+
+    const socket = getSocket();
+    if (!socket.active) socket.connect();
+
     const handler = () => {
-      toast.success("NOTIFICATION")
-      queryClient.invalidateQueries({queryKey : ['notification']})
-      // queryClient.setQueryData(
-      //   ["notification"],
-      //   (old: InfiniteData<any> | undefined) => {
-      //     if (!old) return old;
-      //     return {
-      //       ...old,
-      //       pages: old.pages.map((page, index) =>
-      //         index === 0
-      //           ? {
-      //               ...page,
-      //               data: {
-      //                 ...page.data,
-      //                 notifications: [notification, ...page.data.notifications],
-      //               },
-      //             }
-      //           : page,
-      //       ),
-      //     };
-      //   },
-      // );
+      toast.success("NOTIFICATION");
+      void queryClient.invalidateQueries({ queryKey: ["notification"] });
     };
 
     socket.on("notification:new", handler);
     return () => {
-      socket.off("notification:new");
+      socket.off("notification:new", handler);
     };
-  }, [user, queryClient, socket]);
+  }, [user, role, isError, queryClient]);
+
   if (isLoading) {
     return <p className="text-black">"Loading..."</p>;
   }

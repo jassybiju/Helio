@@ -1,5 +1,9 @@
-import type { IPDFGeneratorService, PdfDocumentRequest } from "#application/ports/services/IPDFGeneratorService.js";
+import type {
+  IPDFGeneratorService,
+  PdfDocumentRequest,
+} from "#application/ports/services/IPDFGeneratorService.js";
 import type { ITemplateRenderer } from "#application/ports/services/ITemplateRenderer.js";
+import { requireFeature } from "#config/features.config.js";
 import { Readable } from "stream";
 import { ReadableStream } from "stream/web";
 export class GotenbergPdfGenerator implements IPDFGeneratorService {
@@ -9,7 +13,9 @@ export class GotenbergPdfGenerator implements IPDFGeneratorService {
   ) {}
 
   async generate({ type, view }: PdfDocumentRequest): Promise<Readable> {
+    requireFeature("PDF_ENABLED", "PDF generation");
     const html = await this._templateRenderer.render(type, view);
+
     const form = new FormData();
     form.append("outputFilename", "ABC");
 

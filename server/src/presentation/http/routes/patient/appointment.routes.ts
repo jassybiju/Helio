@@ -1,3 +1,4 @@
+import { requireRazorpay } from "#config/razorpay.config.js";
 import { Router } from "express";
 import { authMiddleware } from "../../middlewares/auth.middleware.js";
 import { authorizeMiddleware } from "../../middlewares/authorize.middleware.js";
@@ -42,6 +43,10 @@ patientAppointmentRouter.post(
 
 patientAppointmentRouter.post(
   "/:appointmentId/verify",
+  (_req, _res, next) => {
+    requireRazorpay();
+    next();
+  },
   validate(verifyPaymentSchema),
   patientAppointmentController.verifyPayment
 );

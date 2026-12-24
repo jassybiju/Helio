@@ -1,3 +1,4 @@
+import { requireRazorpay } from "#config/razorpay.config.js";
 import { Router } from "express";
 import { authMiddleware } from "../middlewares/auth.middleware.js";
 import { container } from "../../../di/container.js";
@@ -11,4 +12,11 @@ walletRouter.use(authMiddleware);
 
 walletRouter.get("/", walletController.getWallet);
 walletRouter.post("/", walletController.addMoney);
-walletRouter.post("/:transactionId", walletController.verifyAddMoney);
+walletRouter.post(
+  "/:transactionId",
+  (_req, _res, next) => {
+    requireRazorpay();
+    next();
+  },
+  walletController.verifyAddMoney
+);

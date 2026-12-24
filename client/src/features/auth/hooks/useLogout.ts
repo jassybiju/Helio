@@ -1,6 +1,6 @@
+import { useRoleRouter as useRouter } from "@/src/layout/RoleNavigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { authService } from "../service/auth.service";
-import { useRouter } from "next/navigation";
 
 export const useLogout = () => {
   const queryClient = useQueryClient();

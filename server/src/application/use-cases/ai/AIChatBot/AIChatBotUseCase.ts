@@ -8,7 +8,7 @@ export class AIChatBotUseCase implements IAIChatBotUseCase {
   constructor(
     private readonly _logger: ILogger,
     private readonly _idGenerator: IIDGenerator,
-    private readonly _vectorStore: IVectorStoreService,
+    private readonly _vectorStore: IVectorStoreService | null,
     private readonly _aiAgentService: IAIAgentService
   ) {}
   async execute(

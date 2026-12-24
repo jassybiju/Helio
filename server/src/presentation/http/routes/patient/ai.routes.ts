@@ -1,3 +1,4 @@
+import { isFeatureEnabled } from "#config/features.config.js";
 import { Router } from "express";
 import { authMiddleware } from "../../middlewares/auth.middleware.js";
 import { authorizeMiddleware } from "../../middlewares/authorize.middleware.js";
@@ -8,7 +9,6 @@ import { validate } from "../../middlewares/validation.middleware.js";
 import { AIController } from "../../controllers/ai.controller.js";
 import { aiChatBotSchema } from "../../schemas/patient/ai.schema.js";
 import { HTTPStatus } from "#shared/types/HTTPStatus.js";
-import { isFeatureEnabled } from "#config/features.config.js";
 import { apiResponse, errorResponse } from "#shared/utils/apiReponse.utils.js";
 
 const checkBlockMiddleware = container.get(CheckBlockMiddleware);

@@ -1,3 +1,4 @@
+import { useRoleRouter as useRouter } from "@/src/layout/RoleNavigation";
 import axios from "axios";
 import { authService } from "../../services/auth.service";
 import { useForm } from "react-hook-form";
@@ -7,7 +8,7 @@ import {
   doctorRegisterSchema,
 } from "../schema/auth.schema";
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+
 import { useSpecialtyQuery } from "@/src/hooks/useSpecialtyQuery";
 
 type IRegisterResponse = {

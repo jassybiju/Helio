@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { RoleLink as Link } from "@/src/layout/RoleNavigation";
 import React, { useState } from "react";
 import ClayButton from "./ui/ClayButton";
 import { useLogout } from "../features/auth/hooks/useLogout";

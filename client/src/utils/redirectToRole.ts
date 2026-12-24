@@ -1,6 +1,14 @@
+import { getRoleBasePath, isHostedFrontendHostname } from "./subdomain";
+
 export const redirectToRole = (role: string, path: string = "/") => {
   const protocol = window.location.protocol;
-  const hostParts = window.location.hostname.split(".");
+  const hostname = window.location.hostname;
+  if (isHostedFrontendHostname(hostname)) {
+    window.location.href = `${window.location.origin}${getRoleBasePath(hostname, role)}${path}`;
+    return;
+  }
+
+  const hostParts = hostname.split(".");
   const port = window.location.port;
 
   if (hostParts.length > 2) {

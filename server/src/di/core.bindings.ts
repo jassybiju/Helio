@@ -43,13 +43,15 @@ import { WalletRepository } from "#infrastructure/database/repositories/WalletRe
 import { WalletTransactionRepository } from "#infrastructure/database/repositories/WalletTransactionRepository.js";
 import {
   EMAIL_QUEUE,
+  EMAIL_WORKER,
   GET_EMAIL_QUEUE,
-  GET_RAZORPAY,
   PDF_GENERATOR,
   RAZORPAY,
+  RAZORPAY_CLIENT,
   REDIS_CLIENT,
 } from "./identifiers.js";
 import { createEmailQueue } from "#config/bullmq.config.js";
+import { createEmailWorker } from "../workers/createEmailWorker.js";
 import { createRedisClient } from "#config/redis.config.js";
 import { createRazorpay } from "#config/razorpay.config.js";
 
@@ -71,7 +73,7 @@ export const coreBindings = new ContainerModule(({ bind }) => {
   bindClass(bind, MongoUnitOfWork);
   bindClass(bind, OTPService);
   bindClass(bind, RedisResetTokenService, PinoLoggerService, REDIS_CLIENT);
-  bindClass(bind, EmailService);
+  bindClass(bind, EmailService, PinoLoggerService);
   bindClass(bind, GoogleAuthService);
   bindClass(bind, BullMQMessageQueue, PinoLoggerService, GET_EMAIL_QUEUE);
   bindClass(bind, RedisOTPRepository, PinoLoggerService, REDIS_CLIENT);
@@ -103,7 +105,7 @@ export const coreBindings = new ContainerModule(({ bind }) => {
     NanoidGenerator,
     MongoUnitOfWork
   );
-  bindClass(bind, RazorpayPaymentService, GET_RAZORPAY);
+  bindClass(bind, RazorpayPaymentService, RAZORPAY);
   bindClass(
     bind,
     PaymentServiceFactory,
@@ -116,9 +118,13 @@ export const coreBindings = new ContainerModule(({ bind }) => {
   bindClass(bind, PinoLoggerService);
   bind(REDIS_CLIENT).toDynamicValue(createRedisClient);
   bind(EMAIL_QUEUE).toDynamicValue(createEmailQueue);
+  bind(EMAIL_WORKER).toResolvedValue(createEmailWorker, [
+    EmailService,
+    PinoLoggerService,
+  ]);
   bind(GET_EMAIL_QUEUE).toFactory((context) => () => context.get(EMAIL_QUEUE));
-  bind(RAZORPAY).toDynamicValue(createRazorpay);
-  bind(GET_RAZORPAY).toFactory((context) => () => context.get(RAZORPAY));
+  bind(RAZORPAY_CLIENT).toDynamicValue(createRazorpay);
+  bind(RAZORPAY).toFactory((context) => () => context.get(RAZORPAY_CLIENT));
   bindClass(bind, HandlebarsTemplateRenderer);
   bind(PDF_GENERATOR).toDynamicValue((context) => {
     const provider = process.env.PDF_PROVIDER?.trim().toLowerCase() || "gotenberg";
