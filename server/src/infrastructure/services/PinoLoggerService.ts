@@ -1,25 +1,30 @@
 import type { ILogger } from "#application/ports/services/ILogger.js";
+import { isFeatureEnabled } from "#config/features.config.js";
 import pino from "pino";
 
 export class PinoLoggerService implements ILogger {
   private readonly _logger;
   constructor() {
-    // const filePath = path.join(process.cwd(), "logs");
+    const level = isFeatureEnabled("OBSERVABILITY_ENABLED")
+      ? process.env.LOG_LEVEL?.trim() || "info"
+      : "silent";
+
+    if (level === "silent" || !isFeatureEnabled("LOKI_ENABLED")) {
+      this._logger = pino({ level });
+      return;
+    }
+
+    const host = process.env.LOKI_URL?.trim() || "http://loki:3100";
+    const username = process.env.LOKI_USERNAME;
+    const password = process.env.LOKI_PASSWORD;
     const transport = pino.transport({
       target: "pino-loki",
       options: {
-        host: "http://loki:3100",
-        basicAuth: {
-          username: "username",
-          password: "password",
-        },
+        host,
+        ...(username && password ? { basicAuth: { username, password } } : {}),
       },
-      // transport: {
-      //   target: "pino-pretty",
-      //   options: { colorize: true },
-      // },
     });
-    this._logger = pino(transport);
+    this._logger = pino({ level }, transport);
   }
 
   info(

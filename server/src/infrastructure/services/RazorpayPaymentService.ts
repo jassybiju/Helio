@@ -3,7 +3,7 @@ import type { Appointment } from "#domain/entities/Appointment.js";
 import type Razorpay from "razorpay";
 
 export class RazorpayPaymentService implements IPaymentService {
-  constructor(private readonly _razorpay: Razorpay) {}
+  constructor(private readonly getRazorpay: () => Razorpay) {}
   async pay(data: {
     appointment: Appointment;
     patientId: string;
@@ -12,7 +12,7 @@ export class RazorpayPaymentService implements IPaymentService {
     { success: true } | { orderId: string; amount: number; currency: "INR" }
   > {
     try {
-      const order = await this._razorpay.orders.create({
+      const order = await this.getRazorpay().orders.create({
         amount: Math.round(data.amount * 100),
         currency: "INR",
         receipt: data.appointment.id,

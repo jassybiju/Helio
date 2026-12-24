@@ -19,7 +19,7 @@ export class LangchainQdrantVectorStoreService implements IVectorStoreService {
       embeddings,
       {
         collectionName: "docs",
-        url: process.env.QUANT_URL!,
+        url: process.env.QDRANT_URL?.trim() || process.env.QUANT_URL!,
       }
     );
 

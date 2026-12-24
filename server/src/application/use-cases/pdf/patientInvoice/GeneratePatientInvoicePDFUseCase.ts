@@ -3,7 +3,6 @@ import type { IDoctorRepository } from "#application/ports/repositories/IDoctorR
 import type { IPatientRepository } from "#application/ports/repositories/IPatientRepository.js";
 import type { ILogger } from "#application/ports/services/ILogger.js";
 import type { IPDFGeneratorService } from "#application/ports/services/IPDFGeneratorService.js";
-import type { ITemplateRenderer } from "#application/ports/services/ITemplateRenderer.js";
 import type { IPdfRequestDTO } from "#application/ports/use-cases/pdf/IPdfRequestDTO.js";
 import type { IPdfUseCase } from "#application/ports/use-cases/pdf/IPdfUseCase.js";
 import { MESSAGE } from "#shared/constants/messages.js";
@@ -19,7 +18,6 @@ export class GeneratePatientInvoicePDFUseCase implements IPdfUseCase {
     private readonly _patientRepo: IPatientRepository,
     private readonly _appointmentRepo: IAppointmentRepository,
     private readonly _doctorRepo: IDoctorRepository,
-    private readonly _templateRenderer: ITemplateRenderer,
     private readonly _pdfGenerator: IPDFGeneratorService
   ) {}
   async execute(request: IPdfRequestDTO): Promise<Readable> {
@@ -59,11 +57,9 @@ export class GeneratePatientInvoicePDFUseCase implements IPdfUseCase {
       doctor
     );
 
-    const html = await this._templateRenderer.render(
-      PDF_TYPE.PATIENT_INVOICE,
+    return this._pdfGenerator.generate({
+      type: PDF_TYPE.PATIENT_INVOICE,
       view
-    );
-
-    return this._pdfGenerator.generate(html);
+    });
   }
 }

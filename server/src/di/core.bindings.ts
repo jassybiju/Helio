@@ -15,6 +15,8 @@ import { DoctorValidator } from "#application/validators/DoctorValidator.js";
 import { EmailService } from "#infrastructure/services/EmailService.js";
 import { GoogleAuthService } from "#infrastructure/services/GoogleAuthService.js";
 import { GotenbergPdfGenerator } from "#infrastructure/pdf/GotenbergPdfGenerator.js";
+import { HandlebarsTemplateRenderer } from "#infrastructure/pdf/HandlerbarsTemplateRenderer.js";
+import { PdfKitGenerator } from "#infrastructure/pdf/PdfKitGenerator.js";
 import { JWTAccessTokenService } from "#infrastructure/services/JWTAccessTokenService.js";
 import { LabReportRepository } from "#infrastructure/database/repositories/LabReportRepository.js";
 import { MongoDoctorRepository } from "#infrastructure/database/repositories/MongoDoctorRepository.js";
@@ -39,7 +41,14 @@ import { SpecialtyRepository } from "#infrastructure/database/repositories/Speci
 import { WalletPaymentService } from "#infrastructure/services/WalletPaymentService.js";
 import { WalletRepository } from "#infrastructure/database/repositories/WalletRepository.js";
 import { WalletTransactionRepository } from "#infrastructure/database/repositories/WalletTransactionRepository.js";
-import { EMAIL_QUEUE, RAZORPAY, REDIS_CLIENT } from "./identifiers.js";
+import {
+  EMAIL_QUEUE,
+  GET_EMAIL_QUEUE,
+  GET_RAZORPAY,
+  PDF_GENERATOR,
+  RAZORPAY,
+  REDIS_CLIENT,
+} from "./identifiers.js";
 import { createEmailQueue } from "#config/bullmq.config.js";
 import { createRedisClient } from "#config/redis.config.js";
 import { createRazorpay } from "#config/razorpay.config.js";
@@ -64,7 +73,7 @@ export const coreBindings = new ContainerModule(({ bind }) => {
   bindClass(bind, RedisResetTokenService, PinoLoggerService, REDIS_CLIENT);
   bindClass(bind, EmailService);
   bindClass(bind, GoogleAuthService);
-  bindClass(bind, BullMQMessageQueue, PinoLoggerService, EMAIL_QUEUE);
+  bindClass(bind, BullMQMessageQueue, PinoLoggerService, GET_EMAIL_QUEUE);
   bindClass(bind, RedisOTPRepository, PinoLoggerService, REDIS_CLIENT);
   bindClass(
     bind,
@@ -94,7 +103,7 @@ export const coreBindings = new ContainerModule(({ bind }) => {
     NanoidGenerator,
     MongoUnitOfWork
   );
-  bindClass(bind, RazorpayPaymentService, RAZORPAY);
+  bindClass(bind, RazorpayPaymentService, GET_RAZORPAY);
   bindClass(
     bind,
     PaymentServiceFactory,
@@ -107,10 +116,25 @@ export const coreBindings = new ContainerModule(({ bind }) => {
   bindClass(bind, PinoLoggerService);
   bind(REDIS_CLIENT).toDynamicValue(createRedisClient);
   bind(EMAIL_QUEUE).toDynamicValue(createEmailQueue);
+  bind(GET_EMAIL_QUEUE).toFactory((context) => () => context.get(EMAIL_QUEUE));
   bind(RAZORPAY).toDynamicValue(createRazorpay);
-  bind(GotenbergPdfGenerator).toDynamicValue(
-    () => new GotenbergPdfGenerator("http://gotenberg:3000")
-  );
+  bind(GET_RAZORPAY).toFactory((context) => () => context.get(RAZORPAY));
+  bindClass(bind, HandlebarsTemplateRenderer);
+  bind(PDF_GENERATOR).toDynamicValue((context) => {
+    const provider = process.env.PDF_PROVIDER?.trim().toLowerCase() || "gotenberg";
+
+    switch (provider) {
+      case "gotenberg":
+        return new GotenbergPdfGenerator(
+          process.env.GOTENBERG_URL?.trim() || "http://gotenberg:3000",
+          context.get(HandlebarsTemplateRenderer)
+        );
+      case "pdfkit":
+        return new PdfKitGenerator();
+      default:
+        throw new Error("PDF_PROVIDER must be gotenberg or pdfkit");
+    }
+  });
   bindClass(
     bind,
     CreateAdminUseCase,

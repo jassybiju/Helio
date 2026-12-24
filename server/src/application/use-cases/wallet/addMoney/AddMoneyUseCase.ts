@@ -16,7 +16,7 @@ export class AddMoneyUseCase implements IAddMoneyUseCase {
     private readonly _walletRepo: IWalletRepository,
     private readonly _transactionRepo: IWalletTransactionRepository,
     private readonly _idGenerator: IIDGenerator,
-    private readonly _razorpay: Razorpay,
+    private readonly getRazorpay: () => Razorpay,
     private readonly _uow: IUnitOfWork
   ) {}
   async execute(
@@ -51,7 +51,7 @@ export class AddMoneyUseCase implements IAddMoneyUseCase {
         referenceId: null,
         description: `Amount add to wallet at ${new Date().toDateString()}`,
       });
-      const order = await this._razorpay.orders.create({
+      const order = await this.getRazorpay().orders.create({
         amount: amount * 100,
         currency: "INR",
         receipt: transaction.id,

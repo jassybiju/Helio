@@ -52,7 +52,7 @@ services:
     environment:
       - DOPPLER_TOKEN=${DOOPLER_ENV}
 
-    command: node dist/workers/emailWorker.js
+    command: doppler run -- node dist/workers/emailWorker.js
 
     depends_on:
       - redis

@@ -104,9 +104,9 @@ services:
     volumes:
       - ./server:/app
       - backend_node_modules:/home/node/app/node_modules
-    env_file:
-      - ./server/.env
-    command: npx tsx src/workers/emailWorker.ts
+    environment:
+      - DOPPLER_TOKEN=${DOPPLER_ENV}
+    command: doppler run -- npx tsx src/workers/emailWorker.ts
     depends_on:
       - redis
       - backend

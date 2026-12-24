@@ -15,8 +15,6 @@ import { GetAllNotificationuseCase } from "#application/use-cases/notification/g
 import { GetAllSpecialtyUseCase } from "#application/use-cases/GetAllSpecialtyUseCase.js";
 import { GetSpecialtiesUseCase } from "#application/use-cases/GetSpecialtiesUseCase.js";
 import { GetWalletUseCase } from "#application/use-cases/wallet/getWallet/GetWalletUseCase.js";
-import { GotenbergPdfGenerator } from "#infrastructure/pdf/GotenbergPdfGenerator.js";
-import { HandlebarsTemplateRenderer } from "#infrastructure/pdf/HandlerbarsTemplateRenderer.js";
 import { MongoDoctorRepository } from "#infrastructure/database/repositories/MongoDoctorRepository.js";
 import { MongoUnitOfWork } from "#infrastructure/database/unitOfWork/MongoUnitOfWork.js";
 import { NanoidGenerator } from "#infrastructure/services/NanoidGenerator.js";
@@ -33,7 +31,7 @@ import { WalletController } from "../presentation/http/controllers/wallet.contro
 import { WalletRepository } from "#infrastructure/database/repositories/WalletRepository.js";
 import { WalletTransactionRepository } from "#infrastructure/database/repositories/WalletTransactionRepository.js";
 import type { IPdfUseCase } from "#application/ports/use-cases/pdf/IPdfUseCase.js";
-import { DOCUMENT_UPLOAD, RAZORPAY } from "./identifiers.js";
+import { DOCUMENT_UPLOAD, GET_RAZORPAY, PDF_GENERATOR } from "./identifiers.js";
 
 export const httpBindings = new ContainerModule(({ bind }) => {
   bind(DOCUMENT_UPLOAD).toResolvedValue(createDocumentUpload, [
@@ -58,7 +56,6 @@ export const httpBindings = new ContainerModule(({ bind }) => {
     NotificationRepository
   );
   bindClass(bind, NotificationController, GetAllNotificationuseCase);
-  bindClass(bind, HandlebarsTemplateRenderer);
   bindClass(
     bind,
     GeneratePatientAppointmentPDFUseCase,
@@ -67,8 +64,7 @@ export const httpBindings = new ContainerModule(({ bind }) => {
     MongoDoctorRepository,
     ConsultationRepository,
     AppointmentRepository,
-    HandlebarsTemplateRenderer,
-    GotenbergPdfGenerator
+    PDF_GENERATOR
   );
   bindClass(
     bind,
@@ -77,8 +73,7 @@ export const httpBindings = new ContainerModule(({ bind }) => {
     PatientRepository,
     AppointmentRepository,
     MongoDoctorRepository,
-    HandlebarsTemplateRenderer,
-    GotenbergPdfGenerator
+    PDF_GENERATOR
   );
   bindClass(bind, GeneratePDFController, PdfDispatcher);
   bindClass(bind, GetSpecialtiesUseCase, SpecialtyRepository);
@@ -123,7 +118,7 @@ export const httpBindings = new ContainerModule(({ bind }) => {
     WalletRepository,
     WalletTransactionRepository,
     NanoidGenerator,
-    RAZORPAY,
+    GET_RAZORPAY,
     MongoUnitOfWork
   );
   bindClass(

@@ -8,6 +8,7 @@ import { validate } from "../../middlewares/validation.middleware.js";
 import { AIController } from "../../controllers/ai.controller.js";
 import { aiChatBotSchema } from "../../schemas/patient/ai.schema.js";
 import { HTTPStatus } from "#shared/types/HTTPStatus.js";
+import { isFeatureEnabled } from "#config/features.config.js";
 import { apiResponse, errorResponse } from "#shared/utils/apiReponse.utils.js";
 
 const checkBlockMiddleware = container.get(CheckBlockMiddleware);
@@ -17,7 +18,7 @@ export const aiRouter = Router();
 aiRouter.post(
   "/chat",
   (_req, res, next) => {
-    if (process.env.AI_ENABLED === "true") {
+    if (isFeatureEnabled("AI_ENABLED")) {
       return next();
     }
 

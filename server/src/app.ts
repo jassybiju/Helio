@@ -4,6 +4,7 @@ import express, {
   type Response,
 } from "express";
 import { PinoLoggerService } from "#infrastructure/services/PinoLoggerService.js";
+import { isFeatureEnabled } from "#config/features.config.js";
 import type { AppError } from "#shared/errors/AppError.js";
 import { errorResponse } from "#shared/utils/apiReponse.utils.js";
 import cors from "cors";
@@ -39,13 +40,6 @@ export const app = express();
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Prometheus SetUp
-const collectDefaultMetrics = client.collectDefaultMetrics;
-
-collectDefaultMetrics({ register: client.register });
-
-app.use(morgan("dev"));
-
 const allowedOrigins = new Set(
   (process.env.CORS_ORIGINS ?? "")
     .split(",")
@@ -57,38 +51,42 @@ app.use(
   cors({
     credentials: true,
     origin: (origin, cb) => {
-      if (!origin) return cb(null, true);
-
-      if (!origin) {
-        cb(null, true);
-      }
-      if (allowedOrigins.has(origin)) {
-        return cb(null, true);
-      }
-
+      if (!origin || allowedOrigins.has(origin)) return cb(null, true);
       return cb(new Error("not allowed by cors"));
     },
   })
 );
 
-const reqResTime = new client.Histogram({
-  name: "http_express_req_res_time",
-  help: "This tells how much time is taken by req and res",
-  labelNames: ["method", "route", "status_code"],
-  buckets: [1, 50, 100, 200, 500, 1000],
-});
+if (isFeatureEnabled("OBSERVABILITY_ENABLED")) {
+  const registry = new client.Registry();
+  client.collectDefaultMetrics({ register: registry });
 
-app.use(
-  responseTime((req: Request, res: Response, time) => {
-    reqResTime
-      .labels({
-        method: req.method,
-        route: req.url,
-        status_code: res.statusCode,
-      })
-      .observe(time);
-  })
-);
+  const requestDuration = new client.Histogram({
+    name: "http_express_req_res_time",
+    help: "HTTP request duration in milliseconds",
+    labelNames: ["method", "route", "status_code"],
+    buckets: [1, 50, 100, 200, 500, 1000],
+    registers: [registry],
+  });
+
+  app.use(morgan("dev"));
+  app.use(
+    responseTime((req: Request, res: Response, time) => {
+      requestDuration
+        .labels(
+          req.method,
+          String(req.route?.path ?? "unmatched"),
+          String(res.statusCode)
+        )
+        .observe(time);
+    })
+  );
+
+  app.get("/metrics", async (_req, res) => {
+    res.setHeader("Content-Type", registry.contentType);
+    res.send(await registry.metrics());
+  });
+}
 
 app.use("/uploads", express.static(path.join(__dirname, "../uploads")));
 app.use(express.json());
@@ -96,13 +94,6 @@ app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 
 const api = "/v1/api/";
-
-app.use("/metrics", async (req, res) => {
-  res.setHeader("Content-Type", client.register.contentType);
-  const metrics = await client.register.metrics();
-
-  res.send(metrics);
-});
 
 app.use(`${api}admin/auth`, adminAuthRouter);
 app.use(`${api}auth`, authRouter);
