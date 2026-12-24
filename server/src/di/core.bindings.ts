@@ -15,6 +15,8 @@ import { DoctorValidator } from "#application/validators/DoctorValidator.js";
 import { EmailService } from "#infrastructure/services/EmailService.js";
 import { GoogleAuthService } from "#infrastructure/services/GoogleAuthService.js";
 import { GotenbergPdfGenerator } from "#infrastructure/pdf/GotenbergPdfGenerator.js";
+import { HandlebarsTemplateRenderer } from "#infrastructure/pdf/HandlerbarsTemplateRenderer.js";
+import { PdfKitGenerator } from "#infrastructure/pdf/PdfKitGenerator.js";
 import { JWTAccessTokenService } from "#infrastructure/services/JWTAccessTokenService.js";
 import { LabReportRepository } from "#infrastructure/database/repositories/LabReportRepository.js";
 import { MongoDoctorRepository } from "#infrastructure/database/repositories/MongoDoctorRepository.js";
@@ -43,6 +45,7 @@ import {
   EMAIL_QUEUE,
   EMAIL_WORKER,
   GET_EMAIL_QUEUE,
+  PDF_GENERATOR,
   RAZORPAY,
   RAZORPAY_CLIENT,
   REDIS_CLIENT,
@@ -122,9 +125,22 @@ export const coreBindings = new ContainerModule(({ bind }) => {
   bind(GET_EMAIL_QUEUE).toFactory((context) => () => context.get(EMAIL_QUEUE));
   bind(RAZORPAY_CLIENT).toDynamicValue(createRazorpay);
   bind(RAZORPAY).toFactory((context) => () => context.get(RAZORPAY_CLIENT));
-  bind(GotenbergPdfGenerator).toDynamicValue(
-    () => new GotenbergPdfGenerator(process.env.GOTENBERG_URL)
-  );
+  bindClass(bind, HandlebarsTemplateRenderer);
+  bind(PDF_GENERATOR).toDynamicValue((context) => {
+    const provider = process.env.PDF_PROVIDER?.trim().toLowerCase() || "gotenberg";
+
+    switch (provider) {
+      case "gotenberg":
+        return new GotenbergPdfGenerator(
+          process.env.GOTENBERG_URL?.trim() || "http://gotenberg:3000",
+          context.get(HandlebarsTemplateRenderer)
+        );
+      case "pdfkit":
+        return new PdfKitGenerator();
+      default:
+        throw new Error("PDF_PROVIDER must be gotenberg or pdfkit");
+    }
+  });
   bindClass(
     bind,
     CreateAdminUseCase,

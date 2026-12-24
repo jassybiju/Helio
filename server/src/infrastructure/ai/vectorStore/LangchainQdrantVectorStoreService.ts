@@ -11,7 +11,7 @@ export class LangchainQdrantVectorStoreService implements IVectorStoreService {
   private constructor(private readonly _vectorStore: QdrantVectorStore) {}
 
   static async create() {
-    const url = process.env.QDRANT_URL || process.env.QUANT_URL;
+    const url = process.env.QDRANT_URL?.trim() || process.env.QUANT_URL?.trim();
     if (!url) throw new Error("Set QDRANT_URL to enable Qdrant");
 
     const apiKey = process.env.QDRANT_API_KEY;

@@ -5,7 +5,8 @@ import pino from "pino";
 export class PinoLoggerService implements ILogger {
   private readonly _logger;
   constructor() {
-    const level = isFeatureEnabled("PINO_ENABLED")
+    const enabled = isFeatureEnabled("OBSERVABILITY_ENABLED") || isFeatureEnabled("PINO_ENABLED");
+    const level = enabled
       ? process.env.LOG_LEVEL?.trim() || "info"
       : "silent";
     if (level === "silent" || !isFeatureEnabled("LOKI_ENABLED")) {
@@ -13,7 +14,7 @@ export class PinoLoggerService implements ILogger {
       return;
     }
 
-    const host = process.env.LOKI_URL;
+    const host = process.env.LOKI_URL?.trim();
     if (!host) throw new Error("Set LOKI_URL to enable Loki");
     const username = process.env.LOKI_USERNAME;
     const password = process.env.LOKI_PASSWORD;

@@ -40,7 +40,8 @@ export const app = express();
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-if (isFeatureEnabled("HTTP_LOG_ENABLED")) {
+const observabilityEnabled = isFeatureEnabled("OBSERVABILITY_ENABLED");
+if (observabilityEnabled || isFeatureEnabled("HTTP_LOG_ENABLED")) {
   app.use(morgan("dev"));
 }
 
@@ -55,47 +56,39 @@ app.use(
   cors({
     credentials: true,
     origin: (origin, cb) => {
-      if (!origin) return cb(null, true);
-
-      if (!origin) {
-        cb(null, true);
-      }
-      if (allowedOrigins.has(origin)) {
-        return cb(null, true);
-      }
-
+      if (!origin || allowedOrigins.has(origin)) return cb(null, true);
       return cb(new Error("not allowed by cors"));
     },
   })
 );
 
-if (isFeatureEnabled("METRICS_ENABLED")) {
-  client.collectDefaultMetrics({ register: client.register });
+if (observabilityEnabled || isFeatureEnabled("METRICS_ENABLED")) {
+  const registry = new client.Registry();
+  client.collectDefaultMetrics({ register: registry });
 
-  const reqResTime = new client.Histogram({
+  const requestDuration = new client.Histogram({
     name: "http_express_req_res_time",
-    help: "This tells how much time is taken by req and res",
+    help: "HTTP request duration in milliseconds",
     labelNames: ["method", "route", "status_code"],
     buckets: [1, 50, 100, 200, 500, 1000],
+    registers: [registry],
   });
 
   app.use(
     responseTime((req: Request, res: Response, time) => {
-      reqResTime
-        .labels({
-          method: req.method,
-          route: req.url,
-          status_code: res.statusCode,
-        })
+      requestDuration
+        .labels(
+          req.method,
+          String(req.route?.path ?? "unmatched"),
+          String(res.statusCode)
+        )
         .observe(time);
     })
   );
 
-  app.use("/metrics", async (req, res) => {
-    res.setHeader("Content-Type", client.register.contentType);
-    const metrics = await client.register.metrics();
-
-    res.send(metrics);
+  app.get("/metrics", async (_req, res) => {
+    res.setHeader("Content-Type", registry.contentType);
+    res.send(await registry.metrics());
   });
 }
 

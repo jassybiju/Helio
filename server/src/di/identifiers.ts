@@ -8,7 +8,12 @@ import type { Server as SocketIOServer } from "socket.io";
 import type { LangchainQdrantVectorStoreService } from "#infrastructure/ai/vectorStore/LangchainQdrantVectorStoreService.js";
 import type { createBookingGraph } from "#infrastructure/ai/graph/chat/chat.graph.js";
 import type { createBookingTools } from "#infrastructure/ai/graph/chat/chat.tools.js";
+import type { IPDFGeneratorService } from "#application/ports/services/IPDFGeneratorService.js";
 import type { createEmailWorker } from "../workers/createEmailWorker.js";
+
+export const PDF_GENERATOR = Symbol(
+  "PDF generator"
+) as ServiceIdentifier<IPDFGeneratorService>;
 
 export const RAZORPAY = Symbol("Razorpay") as ServiceIdentifier<() => Razorpay>;
 export const RAZORPAY_CLIENT = Symbol(
